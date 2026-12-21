@@ -1,0 +1,1459 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ohlsen Family Memories — Visual Timeline Editor</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f3f5f8;
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --text: #18202c;
+      --muted: #5b6676;
+      --border: #d5dce6;
+      --accent: #0b63ce;
+      --accent-soft: #e6f0fc;
+      --ok: #1a7f37;
+      --ok-soft: #e6f4ea;
+      --warn: #9a6700;
+      --warn-soft: #fff4d6;
+      --danger: #b42318;
+      --shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+      --radius: 10px;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --surface: #161b22;
+        --surface-2: #1c222b;
+        --text: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #58a6ff;
+        --accent-soft: #132842;
+        --ok: #3fb950;
+        --ok-soft: #12291a;
+        --warn: #d29922;
+        --warn-soft: #2e2410;
+        --danger: #f85149;
+        --shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.4;
+    }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      padding: 12px 20px;
+    }
+    .topbar-inner {
+      max-width: 1320px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .title-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    .save-status {
+      font-size: 0.82rem;
+      color: var(--ok);
+      font-weight: 500;
+    }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    button, .btn {
+      font: inherit;
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    button:hover, .btn:hover { border-color: var(--accent); }
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    button.primary:hover { filter: brightness(1.06); }
+    button.small {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      font-weight: 600;
+    }
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+    select, input[type="text"], input[type="search"] {
+      font: inherit;
+      font-size: 0.88rem;
+      padding: 6px 10px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+    }
+    select:focus, input:focus {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .search-box { flex: 1 1 200px; min-width: 180px; }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .pill-btn {
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .pill-btn.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent);
+    }
+    .stats-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+    }
+    .stats-bar strong { color: var(--text); }
+    .banner {
+      max-width: 1320px;
+      margin: 14px auto 0;
+      padding: 10px 16px;
+      border-radius: var(--radius);
+      background: var(--warn-soft);
+      color: var(--warn);
+      border: 1px solid var(--warn);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+    }
+    .banner[hidden] { display: none; }
+    main {
+      max-width: 1320px;
+      margin: 16px auto 60px;
+      padding: 0 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .reel-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .reel-header {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      box-shadow: var(--shadow);
+    }
+    .reel-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .reel-name {
+      font-weight: 700;
+      font-size: 1.05rem;
+    }
+    .reel-sub {
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-variant-numeric: tabular-nums;
+    }
+    .reel-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .reel-tools input { width: 170px; font-size: 0.82rem; padding: 5px 8px; }
+    .reel-tools input.yr-in { width: 105px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: grid;
+      grid-template-columns: 300px minmax(0, 1fr);
+      overflow: hidden;
+      transition: opacity 0.15s ease;
+    }
+    .card.skipped {
+      opacity: 0.56;
+      background: var(--surface-2);
+    }
+    @media (max-width: 900px) {
+      .card { grid-template-columns: 1fr; }
+    }
+    .thumb-wrap {
+      position: relative;
+      background: #000;
+      cursor: zoom-in;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      aspect-ratio: 3 / 2;
+    }
+    .thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .ts-overlay {
+      position: absolute;
+      left: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.78);
+      color: #fff;
+      padding: 3px 8px;
+      border-radius: 5px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: 0.78rem;
+      pointer-events: none;
+    }
+    .idx-overlay {
+      position: absolute;
+      left: 8px;
+      top: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #fff;
+      padding: 2px 7px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      pointer-events: none;
+    }
+    .dur-overlay {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.72);
+      color: #e6edf3;
+      padding: 3px 7px;
+      border-radius: 5px;
+      font-size: 0.75rem;
+      font-variant-numeric: tabular-nums;
+      pointer-events: none;
+    }
+    .fields {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      justify-content: space-between;
+      min-width: 0;
+    }
+    .fields-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .keep-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+    }
+    .keep-label input {
+      width: 17px;
+      height: 17px;
+      accent-color: var(--ok);
+      cursor: pointer;
+    }
+    .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }
+    .field-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 130px;
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .field-grid { grid-template-columns: 1fr; }
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .field label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .field input { width: 100%; min-width: 0; }
+    .people-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 135px;
+      gap: 10px;
+    }
+    @media (max-width: 680px) {
+      .people-row { grid-template-columns: 1fr; }
+    }
+    .chip-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      align-items: center;
+    }
+    .person-chip {
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--muted);
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .person-chip.on {
+      background: var(--ok-soft);
+      color: var(--ok);
+      border-color: var(--ok);
+      font-weight: 600;
+    }
+    .hint {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 48px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--muted);
+    }
+    dialog#lightbox {
+      padding: 0;
+      border: none;
+      border-radius: 10px;
+      background: #000;
+      max-width: 92vw;
+      max-height: 92vh;
+      box-shadow: 0 12px 48px rgba(0, 0, 0, 0.65);
+    }
+    dialog#lightbox::backdrop {
+      background: rgba(0, 0, 0, 0.78);
+    }
+    dialog#lightbox img {
+      display: block;
+      max-width: 92vw;
+      max-height: 82vh;
+      width: auto;
+      height: auto;
+    }
+    dialog#player-dialog {
+      padding: 0;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      background: #0d1117;
+      color: #e6edf3;
+      width: min(980px, 94vw);
+      max-height: 94vh;
+      overflow: auto;
+      box-shadow: 0 18px 60px rgba(0, 0, 0, 0.72);
+    }
+    dialog#player-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.8);
+    }
+    .player-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #161b22;
+      border-bottom: 1px solid #30363d;
+    }
+    .player-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+    .player-sub {
+      color: #8b949e;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .player-video-wrap {
+      background: #000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .player-video-wrap video {
+      width: 100%;
+      max-height: 62vh;
+      display: block;
+      background: #000;
+    }
+    .player-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      background: #161b22;
+      border-top: 1px solid #30363d;
+      font-size: 0.84rem;
+    }
+    .player-controls button, .player-controls select {
+      background: #21262d;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    .player-edit {
+      padding: 12px 14px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 140px;
+      gap: 10px;
+      background: #0d1117;
+      border-top: 1px solid #30363d;
+    }
+    .player-edit .span-2 { grid-column: 1 / -1; }
+    .player-edit label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: #8b949e;
+      text-transform: uppercase;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .player-edit input {
+      width: 100%;
+      background: #161b22;
+      color: #e6edf3;
+      border-color: #30363d;
+    }
+    @media (max-width: 680px) {
+      .player-edit { grid-template-columns: 1fr; }
+    }
+    .play-chip {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      background: rgba(11, 99, 206, 0.92);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .play-chip:hover { background: #1d74e2; }
+    .lb-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 14px;
+      color: #e6edf3;
+      font-size: 0.86rem;
+      background: #161b22;
+      gap: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="title-row">
+        <div>
+          <h1>Ohlsen Family Memories — Visual Timeline Editor</h1>
+          <div class="stats-bar" id="stats-bar" aria-live="polite"></div>
+        </div>
+        <div class="actions">
+          <span class="save-status" id="save-status">Ready</span>
+          <label class="btn" title="Load an updated master_timeline.csv (e.g. after running VLM draft tagging)">
+            Load CSV
+            <input id="csv-file-input" type="file" accept=".csv,text/csv" hidden>
+          </label>
+          <button type="button" id="reset-btn" title="Discard browser edits and reload the embedded CSV">Reset</button>
+          <button type="button" class="primary" id="export-btn">Export CSV</button>
+        </div>
+      </div>
+
+      <div class="controls-row">
+        <select id="reel-select" aria-label="Filter by reel"></select>
+        <input type="search" id="search-input" class="search-box" placeholder="Search title, person, year, time..." aria-label="Search scenes">
+        <div class="filter-pills" role="group" aria-label="Status filter">
+          <button type="button" class="pill-btn active" data-filter="all">All</button>
+          <button type="button" class="pill-btn" data-filter="keep">Keep</button>
+          <button type="button" class="pill-btn" data-filter="needs-title">Needs Title</button>
+          <button type="button" class="pill-btn" data-filter="needs-year">Needs Year</button>
+          <button type="button" class="pill-btn" data-filter="skipped">Skipped</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="banner" id="newer-banner" hidden>
+    <span>A newer embedded <code>master_timeline.csv</code> was detected than your saved browser draft.</span>
+    <div class="actions">
+      <button type="button" class="small" id="keep-draft-btn">Keep my browser draft</button>
+      <button type="button" class="small primary" id="load-embedded-btn">Load newer CSV</button>
+    </div>
+  </div>
+
+  <main id="app"></main>
+
+  <dialog id="lightbox">
+    <img id="lb-img" src="" alt="Zoomed scene thumbnail">
+    <div class="lb-bar">
+      <span id="lb-caption"></span>
+      <button type="button" class="small" id="lb-close">Close (Esc)</button>
+    </div>
+  </dialog>
+
+  <dialog id="player-dialog">
+    <div class="player-head">
+      <div>
+        <div class="player-title" id="pl-title">Clip Preview</div>
+        <div class="player-sub" id="pl-sub"></div>
+      </div>
+      <div class="actions">
+        <select id="pl-quality" aria-label="Video source quality" class="small">
+          <option value="960p">Fast preview (960p)</option>
+          <option value="1440p">Full quality (1440p)</option>
+        </select>
+        <button type="button" class="small" id="pl-close">Close (Esc)</button>
+      </div>
+    </div>
+    <div class="player-video-wrap">
+      <video id="pl-video" controls preload="metadata" playsinline></video>
+    </div>
+    <div class="player-controls">
+      <div class="actions">
+        <button type="button" class="small" id="pl-replay">↺ Replay clip</button>
+        <button type="button" class="small" id="pl-prev">← Prev scene</button>
+        <button type="button" class="small" id="pl-next">Next scene →</button>
+      </div>
+      <label class="keep-label" style="color:#e6edf3;font-size:0.8rem;">
+        <input type="checkbox" id="pl-auto-pause" checked>
+        Stop at clip end
+      </label>
+    </div>
+    <div class="player-edit">
+      <div>
+        <label for="pl-seg-title">Segment Title</label>
+        <input type="text" id="pl-seg-title" placeholder="Describe what happens in this clip">
+      </div>
+      <div>
+        <label for="pl-year">Estimated Year</label>
+        <input type="text" id="pl-year" placeholder="e.g., c. 1968">
+      </div>
+      <div class="span-2">
+        <label for="pl-people">People (comma-separated)</label>
+        <input type="text" id="pl-people" placeholder="e.g., Mom, Dad, Dotty, Bill">
+      </div>
+    </div>
+  </dialog>
+
+  <script id="embedded-data" type="application/json">{"hash": "5146a2a99455cccc", "portableThumbsOnly": false, "thumbPrefix": "../", "exportFilename": "master_timeline.csv", "storageKey": "ohlsen_timeline_editor_v1", "rows": [{"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:19", "thumbnail_path": "thumbnails/Reel_01_00-00-00.jpg", "estimated_year": "", "people": "", "segment_title": "Dark frame with faint light at top", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:19", "end_time": "00:00:34", "thumbnail_path": "thumbnails/Reel_01_00-00-19.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Girl writing on chalkboard indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:34", "end_time": "00:00:57", "thumbnail_path": "thumbnails/Reel_01_00-00-34.jpg", "estimated_year": "", "people": "Jeanne", "segment_title": "Young girl sitting at table indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:57", "end_time": "00:01:08", "thumbnail_path": "thumbnails/Reel_01_00-00-57.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Young girl eating at table", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:08", "end_time": "00:01:24", "thumbnail_path": "thumbnails/Reel_01_00-01-08.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Child beside chalkboard drawing of sheep", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:24", "end_time": "00:01:41", "thumbnail_path": "thumbnails/Reel_01_00-01-24.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Girl beside chalkboard with name and bird drawing", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:41", "end_time": "00:02:25", "thumbnail_path": "thumbnails/Reel_01_00-01-41.jpg", "estimated_year": "1950s", "people": "Dotty, Tom, Jeanne, Bill", "segment_title": "Toddler sitting in chair indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:25", "end_time": "00:03:29", "thumbnail_path": "thumbnails/Reel_01_00-02-25.jpg", "estimated_year": "1940s", "people": "Dotty, Tom, Bill, Jeanne", "segment_title": "Young girl and toddler indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:29", "end_time": "00:03:46", "thumbnail_path": "thumbnails/Reel_01_00-03-29.jpg", "estimated_year": "1940s-1960s", "people": "", "segment_title": "Baby sleeping in bed", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:46", "end_time": "00:04:19", "thumbnail_path": "thumbnails/Reel_01_00-03-46.jpg", "estimated_year": "1940s", "people": "Mom", "segment_title": "Infant lying on bed waving arm", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:04:19", "end_time": "00:04:36", "thumbnail_path": "thumbnails/Reel_01_00-04-19.jpg", "estimated_year": "c. 1950s", "people": "Dotty", "segment_title": "Girl holding baby in chair", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:04:36", "end_time": "00:05:01", "thumbnail_path": "thumbnails/Reel_01_00-04-36.jpg", "estimated_year": "c. 1945", "people": "Mom, Tom", "segment_title": "Woman holding baby indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:01", "end_time": "00:05:26", "thumbnail_path": "thumbnails/Reel_01_00-05-01.jpg", "estimated_year": "1940s", "people": "Bill", "segment_title": "Toddler holding small toy indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:26", "end_time": "00:05:59", "thumbnail_path": "thumbnails/Reel_01_00-05-26.jpg", "estimated_year": "1950s", "people": "Bill, Tom", "segment_title": "Toddler sitting on patterned couch chewing toy", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:59", "end_time": "00:06:20", "thumbnail_path": "thumbnails/Reel_01_00-05-59.jpg", "estimated_year": "1950s", "people": "Bill", "segment_title": "Toddler looking at mirror reflection", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:20", "end_time": "00:06:37", "thumbnail_path": "thumbnails/Reel_01_00-06-20.jpg", "estimated_year": "1950s", "people": "Bill", "segment_title": "Toddler playing with stuffed horse toy", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:37", "end_time": "00:06:53", "thumbnail_path": "thumbnails/Reel_01_00-06-37.jpg", "estimated_year": "", "people": "Dotty, Jeanne, Bill", "segment_title": "Children viewing framed artwork indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:53", "end_time": "00:07:03", "thumbnail_path": "thumbnails/Reel_01_00-06-53.jpg", "estimated_year": "", "people": "Tom", "segment_title": "Toddler looking at framed artwork", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:03", "end_time": "00:07:13", "thumbnail_path": "thumbnails/Reel_01_00-07-03.jpg", "estimated_year": "", "people": "", "segment_title": "Woman standing near arched outdoor structure", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:13", "end_time": "00:07:36", "thumbnail_path": "thumbnails/Reel_01_00-07-13.jpg", "estimated_year": "", "people": "Jeanne, Dotty", "segment_title": "Person holding potted plant indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:36", "end_time": "00:07:54", "thumbnail_path": "thumbnails/Reel_01_00-07-36.jpg", "estimated_year": "", "people": "Bill", "segment_title": "Child holding potted plant indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:54", "end_time": "00:08:15", "thumbnail_path": "thumbnails/Reel_01_00-07-54.jpg", "estimated_year": "1940s", "people": "Dotty, Jeanne", "segment_title": "Four children eating snacks on sofa", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:15", "end_time": "00:08:37", "thumbnail_path": "thumbnails/Reel_01_00-08-15.jpg", "estimated_year": "1940s", "people": "Bill", "segment_title": "Two children looking inside open suitcase", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:37", "end_time": "00:08:47", "thumbnail_path": "thumbnails/Reel_01_00-08-37.jpg", "estimated_year": "1950s", "people": "Bill", "segment_title": "Children at piano with open case", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:47", "end_time": "00:09:42", "thumbnail_path": "thumbnails/Reel_01_00-08-47.jpg", "estimated_year": "c. 1950s", "people": "Tom, Jeanne, Dotty, Bill", "segment_title": "Toddler examining an open record player", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:09:42", "end_time": "00:09:55", "thumbnail_path": "thumbnails/Reel_01_00-09-42.jpg", "estimated_year": "", "people": "", "segment_title": "Child's legs and shoes on patterned carpet", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:09:55", "end_time": "00:10:16", "thumbnail_path": "thumbnails/Reel_01_00-09-55.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Group of adults playing recorder outdoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:10:16", "end_time": "00:10:33", "thumbnail_path": "thumbnails/Reel_01_00-10-16.jpg", "estimated_year": "1950s", "people": "Dad", "segment_title": "Man holding baseball and bat outdoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:10:33", "end_time": "00:10:53", "thumbnail_path": "thumbnails/Reel_01_00-10-33.jpg", "estimated_year": "1950s", "people": "Dad, Dotty", "segment_title": "Men and toddler outdoors in backyard", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:10:53", "end_time": "00:11:06", "thumbnail_path": "thumbnails/Reel_01_00-10-53.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Young child sitting in dimly lit room", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:06", "end_time": "00:11:21", "thumbnail_path": "thumbnails/Reel_01_00-11-06.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Young girl wiping her face outdoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:21", "end_time": "00:11:31", "thumbnail_path": "thumbnails/Reel_01_00-11-21.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Toddler girl holding large round clock toy", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:31", "end_time": "00:11:43", "thumbnail_path": "thumbnails/Reel_01_00-11-31.jpg", "estimated_year": "1950s", "people": "Dotty", "segment_title": "Young girl seated at birthday cake table", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:43", "end_time": "00:12:00", "thumbnail_path": "thumbnails/Reel_01_00-11-43.jpg", "estimated_year": "c. 1950s", "people": "Dotty", "segment_title": "Young girl at birthday celebration table", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:12:00", "end_time": "00:13:22", "thumbnail_path": "thumbnails/Reel_01_00-12-00.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Toddler girl playing with baby doll", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:13:22", "end_time": "00:13:56", "thumbnail_path": "thumbnails/Reel_01_00-13-22.jpg", "estimated_year": "1960s", "people": "Dotty", "segment_title": "Child decorating Christmas tree indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:13:56", "end_time": "00:14:06", "thumbnail_path": "thumbnails/Reel_01_00-13-56.jpg", "estimated_year": "", "people": "", "segment_title": "Person holding up drawing of house", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:14:06", "end_time": "00:15:03", "thumbnail_path": "thumbnails/Reel_01_00-14-06.jpg", "estimated_year": "1950s", "people": "Jeanne, Dotty, Uncle Bob", "segment_title": "Young girl reading a book or paper", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:15:03", "end_time": "00:15:16", "thumbnail_path": "thumbnails/Reel_01_00-15-03.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Man interacting with two young children", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:15:16", "end_time": "00:15:43", "thumbnail_path": "thumbnails/Reel_01_00-15-16.jpg", "estimated_year": "1940s", "people": "Dad, Uncle Bob", "segment_title": "Two men pouring drinks indoors", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:15:43", "end_time": "00:16:07", "thumbnail_path": "thumbnails/Reel_01_00-15-43.jpg", "estimated_year": "1940s", "people": "Dotty, Bill", "segment_title": "Young girl sitting beside decorated Christmas tree", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:16:07", "end_time": "00:16:28", "thumbnail_path": "thumbnails/Reel_01_00-16-07.jpg", "estimated_year": "", "people": "Dotty, Bill", "segment_title": "Hands playing cards at wooden table", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:16:28", "end_time": "00:16:59", "thumbnail_path": "thumbnails/Reel_01_00-16-28.jpg", "estimated_year": "", "people": "Bill", "segment_title": "Child in cowboy costume holding toy revolver", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:16:59", "end_time": "00:17:17", "thumbnail_path": "thumbnails/Reel_01_00-16-59.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Children watching performer in striped outfit", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:17:17", "end_time": "00:18:00", "thumbnail_path": "thumbnails/Reel_01_00-17-17.jpg", "estimated_year": "c. 1950", "people": "Dotty, Uncle Jim Daly, Jeanne", "segment_title": "Toddler playing on floor with children", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:18:00", "end_time": "00:18:13", "thumbnail_path": "thumbnails/Reel_01_00-18-00.jpg", "estimated_year": "1970s", "people": "Dotty", "segment_title": "Four children looking at an aquarium", "keep": "yes"}, {"reel_file": "Reel_01_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:18:13", "end_time": "00:18:31", "thumbnail_path": "thumbnails/Reel_01_00-18-13.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Woman in red polka dot blouse and child", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:26", "thumbnail_path": "thumbnails/Reel_02_00-00-00.jpg", "estimated_year": "", "people": "Uncle Jim Daly", "segment_title": "Indoor nativity scene display", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:26", "end_time": "00:00:54", "thumbnail_path": "thumbnails/Reel_02_00-00-26.jpg", "estimated_year": "1940s", "people": "Mom, Dotty, Jeanne, Tom", "segment_title": "Family gathered around table indoors", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:54", "end_time": "00:01:17", "thumbnail_path": "thumbnails/Reel_02_00-00-54.jpg", "estimated_year": "1960s", "people": "", "segment_title": "Children gathered around seated woman indoors", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:17", "end_time": "00:01:36", "thumbnail_path": "thumbnails/Reel_02_00-01-17.jpg", "estimated_year": "", "people": "", "segment_title": "Church altar with candles and cross", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:36", "end_time": "00:01:47", "thumbnail_path": "thumbnails/Reel_02_00-01-36.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Child wearing nun costume near Christmas tree", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:47", "end_time": "00:02:23", "thumbnail_path": "thumbnails/Reel_02_00-01-47.jpg", "estimated_year": "1940s", "people": "Grandpa Sessler", "segment_title": "Child at Christmas table with Santa figurine", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:23", "end_time": "00:02:34", "thumbnail_path": "thumbnails/Reel_02_00-02-23.jpg", "estimated_year": "1940s", "people": "Uncle Ed Reily", "segment_title": "Couple cutting birthday cake at table", "keep": "yes"}, {"reel_file": "Reel_02_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:34", "end_time": "00:03:01", "thumbnail_path": "thumbnails/Reel_02_00-02-34.jpg", "estimated_year": "1940s", "people": "Grandpa Sessler, Jeanne", "segment_title": "Young woman speaking at dining table", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:16", "thumbnail_path": "thumbnails/Reel_03_00-00-00.jpg", "estimated_year": "", "people": "Grandpa Sessler", "segment_title": "Family dinner table with candles and wine glasses", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:16", "end_time": "00:00:30", "thumbnail_path": "thumbnails/Reel_03_00-00-16.jpg", "estimated_year": "1960s", "people": "Aunt Georgia, Tom", "segment_title": "Three people by Christmas tree", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:30", "end_time": "00:00:55", "thumbnail_path": "thumbnails/Reel_03_00-00-30.jpg", "estimated_year": "1940s", "people": "Bill", "segment_title": "Baby sitting near decorated Christmas tree", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:55", "end_time": "00:01:08", "thumbnail_path": "thumbnails/Reel_03_00-00-55.jpg", "estimated_year": "", "people": "", "segment_title": "Toddler standing behind wooden crib bars", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:08", "end_time": "00:01:27", "thumbnail_path": "thumbnails/Reel_03_00-01-08.jpg", "estimated_year": "", "people": "Bill", "segment_title": "Smiling baby in white outfit indoors", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:27", "end_time": "00:01:55", "thumbnail_path": "thumbnails/Reel_03_00-01-27.jpg", "estimated_year": "", "people": "Jeanne, Dotty, Tom, Bill", "segment_title": "Young toddler in light-colored clothing", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:55", "end_time": "00:02:10", "thumbnail_path": "thumbnails/Reel_03_00-01-55.jpg", "estimated_year": "1940s", "people": "Tom", "segment_title": "Baby sitting on dark couch", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:10", "end_time": "00:02:24", "thumbnail_path": "thumbnails/Reel_03_00-02-10.jpg", "estimated_year": "", "people": "Tom", "segment_title": "Baby eating snack against dark background", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:24", "end_time": "00:02:38", "thumbnail_path": "thumbnails/Reel_03_00-02-24.jpg", "estimated_year": "1940s", "people": "Jeanne, Tom", "segment_title": "Young girl in pink dress indoors", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:38", "end_time": "00:03:04", "thumbnail_path": "thumbnails/Reel_03_00-02-38.jpg", "estimated_year": "1950s", "people": "Dotty, Jeanne", "segment_title": "Young girl in pink dress holding sign", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:04", "end_time": "00:03:15", "thumbnail_path": "thumbnails/Reel_03_00-03-04.jpg", "estimated_year": "1950s", "people": "Jeanne, Dotty", "segment_title": "Two young girls playing at table", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:15", "end_time": "00:03:46", "thumbnail_path": "thumbnails/Reel_03_00-03-15.jpg", "estimated_year": "1940s", "people": "Tom", "segment_title": "Young girl playing indoors with doll", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:46", "end_time": "00:04:36", "thumbnail_path": "thumbnails/Reel_03_00-03-46.jpg", "estimated_year": "1940s-1960s", "people": "Dotty, Tom", "segment_title": "Baby eating chocolate near Christmas tree", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:36", "end_time": "00:05:07", "thumbnail_path": "thumbnails/Reel_03_00-04-36.jpg", "estimated_year": "", "people": "Jeanne", "segment_title": "Child in costume indoors near artwork", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:07", "end_time": "00:05:19", "thumbnail_path": "thumbnails/Reel_03_00-05-07.jpg", "estimated_year": "c. 1940s", "people": "", "segment_title": "Two children holding hands near parked car", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:19", "end_time": "00:05:35", "thumbnail_path": "thumbnails/Reel_03_00-05-19.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Child walking near outdoor stairs", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:35", "end_time": "00:05:58", "thumbnail_path": "thumbnails/Reel_03_00-05-35.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "Man holding baby beside car", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:58", "end_time": "00:06:10", "thumbnail_path": "thumbnails/Reel_03_00-05-58.jpg", "estimated_year": "1950s", "people": "Bill", "segment_title": "Baby sitting on patterned outdoor blanket", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:10", "end_time": "00:06:38", "thumbnail_path": "thumbnails/Reel_03_00-06-10.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Children playing on swing set", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:38", "end_time": "00:06:54", "thumbnail_path": "thumbnails/Reel_03_00-06-38.jpg", "estimated_year": "1950s", "people": "Dotty", "segment_title": "Young child playing outdoors near trees", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:54", "end_time": "00:07:06", "thumbnail_path": "thumbnails/Reel_03_00-06-54.jpg", "estimated_year": "c. 1950s", "people": "Dotty", "segment_title": "Two young girls sitting outdoors on blanket", "keep": "yes"}, {"reel_file": "Reel_03_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:06", "end_time": "00:07:19", "thumbnail_path": "thumbnails/Reel_03_00-07-06.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Toddler playing at the water's edge", "keep": "yes"}, {"reel_file": "Reel_04_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:15", "thumbnail_path": "thumbnails/Reel_04_00-00-00.jpg", "estimated_year": "", "people": "", "segment_title": "Child crouching on rocky shoreline by water", "keep": "yes"}, {"reel_file": "Reel_04_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:15", "end_time": "00:00:43", "thumbnail_path": "thumbnails/Reel_04_00-00-15.jpg", "estimated_year": "1940s", "people": "Bill, Dotty, Tom", "segment_title": "Two girls playing in sandy area", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:18", "thumbnail_path": "thumbnails/Reel_05_00-00-00.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "White House exterior with fountain and car", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:18", "end_time": "00:00:29", "thumbnail_path": "thumbnails/Reel_05_00-00-18.jpg", "estimated_year": "", "people": "", "segment_title": "Washington Monument and Reflecting Pool at dusk", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:29", "end_time": "00:00:55", "thumbnail_path": "thumbnails/Reel_05_00-00-29.jpg", "estimated_year": "", "people": "", "segment_title": "Blank white film leader or overexposed frame", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:55", "end_time": "00:01:23", "thumbnail_path": "thumbnails/Reel_05_00-00-55.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Two children standing on front porch steps", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:23", "end_time": "00:01:44", "thumbnail_path": "thumbnails/Reel_05_00-01-23.jpg", "estimated_year": "", "people": "", "segment_title": "White Hall Tourists sign against sky", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:44", "end_time": "00:01:59", "thumbnail_path": "thumbnails/Reel_05_00-01-44.jpg", "estimated_year": "", "people": "Bill", "segment_title": "Young girl holding an infant baby", "keep": "yes"}, {"reel_file": "Reel_05_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:59", "end_time": "00:02:17", "thumbnail_path": "thumbnails/Reel_05_00-01-59.jpg", "estimated_year": "1960s", "people": "", "segment_title": "Young child holding sunglasses inside car", "keep": "yes"}, {"reel_file": "Reel_06_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:11", "thumbnail_path": "thumbnails/Reel_06_00-00-00.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Cars driving on highway through hills", "keep": "yes"}, {"reel_file": "Reel_07_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:25", "thumbnail_path": "thumbnails/Reel_07_00-00-00.jpg", "estimated_year": "", "people": "Jeanne", "segment_title": "Nighttime vehicle headlights on dark road", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:14", "thumbnail_path": "thumbnails/Reel_08_00-00-00.jpg", "estimated_year": "", "people": "", "segment_title": "Person holding plate beside floral cup", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:14", "end_time": "00:00:24", "thumbnail_path": "thumbnails/Reel_08_00-00-14.jpg", "estimated_year": "", "people": "", "segment_title": "Aerial view of university quad and trees", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:24", "end_time": "00:00:41", "thumbnail_path": "thumbnails/Reel_08_00-00-24.jpg", "estimated_year": "", "people": "", "segment_title": "Airplane flying over coastal landscape", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:41", "end_time": "00:00:59", "thumbnail_path": "thumbnails/Reel_08_00-00-41.jpg", "estimated_year": "c. 1940s", "people": "Grandma Sessler", "segment_title": "Family on lawn facing Capitol building", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:59", "end_time": "00:01:11", "thumbnail_path": "thumbnails/Reel_08_00-00-59.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Pedestrians walking near large stone columns", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:11", "end_time": "00:01:23", "thumbnail_path": "thumbnails/Reel_08_00-01-11.jpg", "estimated_year": "1940s-1960s", "people": "", "segment_title": "Rear view of vintage bus or van", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:23", "end_time": "00:01:34", "thumbnail_path": "thumbnails/Reel_08_00-01-23.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Passengers boarding city bus at stop", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:34", "end_time": "00:01:50", "thumbnail_path": "thumbnails/Reel_08_00-01-34.jpg", "estimated_year": "c. 1940s", "people": "", "segment_title": "Passengers boarding city bus at stop", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:50", "end_time": "00:02:10", "thumbnail_path": "thumbnails/Reel_08_00-01-50.jpg", "estimated_year": "", "people": "Chris", "segment_title": "Child in plaid shirt indoors", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:10", "end_time": "00:02:28", "thumbnail_path": "thumbnails/Reel_08_00-02-10.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Woman decorating Christmas tree indoors", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:28", "end_time": "00:02:48", "thumbnail_path": "thumbnails/Reel_08_00-02-28.jpg", "estimated_year": "1970s", "people": "Grandpa Sessler", "segment_title": "Child in patterned top holding records", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:48", "end_time": "00:03:08", "thumbnail_path": "thumbnails/Reel_08_00-02-48.jpg", "estimated_year": "1950s", "people": "Grandpa Sessler, Uncle Ed Reily, Uncle Ed Bower, Aunt Georgia", "segment_title": "Women eating at an indoor gathering", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:08", "end_time": "00:03:27", "thumbnail_path": "thumbnails/Reel_08_00-03-08.jpg", "estimated_year": "c. 1950", "people": "Uncle Ed Reily, Aunt Dinny, Mom, Grandma Sessler, Aunt Patty", "segment_title": "Women toasting at holiday dinner table", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:27", "end_time": "00:03:37", "thumbnail_path": "thumbnails/Reel_08_00-03-27.jpg", "estimated_year": "1950s", "people": "Grandpa Sessler, Uncle Ed Reily", "segment_title": "Men carving holiday roast turkey dinner", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:37", "end_time": "00:03:53", "thumbnail_path": "thumbnails/Reel_08_00-03-37.jpg", "estimated_year": "", "people": "Tom", "segment_title": "Infant lying on patterned blanket", "keep": "yes"}, {"reel_file": "Reel_08_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:53", "end_time": "00:04:08", "thumbnail_path": "thumbnails/Reel_08_00-03-53.jpg", "estimated_year": "1940s", "people": "Tom", "segment_title": "Baby lying on bed looking at camera", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:15", "thumbnail_path": "thumbnails/Reel_09_00-00-00.jpg", "estimated_year": "1940s", "people": "Tom", "segment_title": "Infant lying on textured blanket", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:15", "end_time": "00:00:40", "thumbnail_path": "thumbnails/Reel_09_00-00-15.jpg", "estimated_year": "1940s-1960s", "people": "Chris", "segment_title": "Infant lying on bed looking at camera", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:40", "end_time": "00:00:53", "thumbnail_path": "thumbnails/Reel_09_00-00-40.jpg", "estimated_year": "", "people": "Chris", "segment_title": "Baby sitting propped up on pillows", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:53", "end_time": "00:01:05", "thumbnail_path": "thumbnails/Reel_09_00-00-53.jpg", "estimated_year": "1940s-1960s", "people": "Tom", "segment_title": "Infant lying on blanket holding toy", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:05", "end_time": "00:01:28", "thumbnail_path": "thumbnails/Reel_09_00-01-05.jpg", "estimated_year": "", "people": "", "segment_title": "Infant lying on bed with blanket", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:28", "end_time": "00:01:53", "thumbnail_path": "thumbnails/Reel_09_00-01-28.jpg", "estimated_year": "1940s-1950s", "people": "Mom", "segment_title": "Crying baby in blue romper", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:53", "end_time": "00:02:17", "thumbnail_path": "thumbnails/Reel_09_00-01-53.jpg", "estimated_year": "", "people": "Aunt Dinny", "segment_title": "Stage performance featuring nun holding baby doll", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:17", "end_time": "00:02:56", "thumbnail_path": "thumbnails/Reel_09_00-02-17.jpg", "estimated_year": "1940s", "people": "Mom, Jeanne, Bill", "segment_title": "Woman adjusting hair indoors", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:56", "end_time": "00:03:16", "thumbnail_path": "thumbnails/Reel_09_00-02-56.jpg", "estimated_year": "1940s", "people": "Aunt Mary, Aunt Dinny", "segment_title": "Woman holding child indoors", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:16", "end_time": "00:03:46", "thumbnail_path": "thumbnails/Reel_09_00-03-16.jpg", "estimated_year": "1950s", "people": "Bill, Tom, Dad", "segment_title": "Two boys waving near a lake dock", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:46", "end_time": "00:03:56", "thumbnail_path": "thumbnails/Reel_09_00-03-46.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Three young girls sitting by water", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:56", "end_time": "00:04:07", "thumbnail_path": "thumbnails/Reel_09_00-03-56.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Man riding watercraft on open lake", "keep": "yes"}, {"reel_file": "Reel_09_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:07", "end_time": "00:04:21", "thumbnail_path": "thumbnails/Reel_09_00-04-07.jpg", "estimated_year": "1960s", "people": "Dotty, Jeanne, Dad", "segment_title": "People riding in a boat on water", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:18", "thumbnail_path": "thumbnails/Reel_10_00-00-00.jpg", "estimated_year": "", "people": "Bill, Tom, Dad, Chris", "segment_title": "People riding in small motorboat on water", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:18", "end_time": "00:00:32", "thumbnail_path": "thumbnails/Reel_10_00-00-18.jpg", "estimated_year": "1950s", "people": "Tom, Chris, Mom", "segment_title": "Boy sitting in rowboat on lake", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:32", "end_time": "00:01:03", "thumbnail_path": "thumbnails/Reel_10_00-00-32.jpg", "estimated_year": "", "people": "Chris, Tom", "segment_title": "Toddler in tub by the water", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:03", "end_time": "00:01:17", "thumbnail_path": "thumbnails/Reel_10_00-01-03.jpg", "estimated_year": "1960s", "people": "", "segment_title": "Person posing with surfboard by water", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:17", "end_time": "00:02:20", "thumbnail_path": "thumbnails/Reel_10_00-01-17.jpg", "estimated_year": "1970s", "people": "Dad", "segment_title": "Girl resting on inflatable pool float", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:20", "end_time": "00:02:33", "thumbnail_path": "thumbnails/Reel_10_00-02-20.jpg", "estimated_year": "1950s", "people": "Dad", "segment_title": "Man holding fish by lakeside", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:33", "end_time": "00:02:53", "thumbnail_path": "thumbnails/Reel_10_00-02-33.jpg", "estimated_year": "1950s", "people": "", "segment_title": "People walking near statue and parked cars", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:53", "end_time": "00:03:05", "thumbnail_path": "thumbnails/Reel_10_00-02-53.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Woman and child beside statue", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:05", "end_time": "00:03:25", "thumbnail_path": "thumbnails/Reel_10_00-03-05.jpg", "estimated_year": "1940s-1960s", "people": "Bill, Tom", "segment_title": "Children playing on wooden dock by water", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:25", "end_time": "00:03:40", "thumbnail_path": "thumbnails/Reel_10_00-03-25.jpg", "estimated_year": "1940s", "people": "Bill, Tom", "segment_title": "Two boys playing in water outdoors", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:40", "end_time": "00:03:56", "thumbnail_path": "thumbnails/Reel_10_00-03-40.jpg", "estimated_year": "c. 1950s", "people": "Jeanne", "segment_title": "Young girl in pink dress on front steps", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:56", "end_time": "00:04:28", "thumbnail_path": "thumbnails/Reel_10_00-03-56.jpg", "estimated_year": "c. 1945", "people": "Dad, Dotty, Bill, Tom, Jeanne", "segment_title": "Children posing outside brick house", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:04:28", "end_time": "00:04:46", "thumbnail_path": "thumbnails/Reel_10_00-04-28.jpg", "estimated_year": "1940s", "people": "Mom, Dad, Uncle Bob, Aunt Barbara, Dotty, Jeanne", "segment_title": "Women and child conversing outside brick building", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:04:46", "end_time": "00:05:11", "thumbnail_path": "thumbnails/Reel_10_00-04-46.jpg", "estimated_year": "1940s", "people": "Uncle Bob, Aunt Barbara", "segment_title": "Groom and bride walking outside building", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:11", "end_time": "00:05:31", "thumbnail_path": "thumbnails/Reel_10_00-05-11.jpg", "estimated_year": "c. 1950s", "people": "Aunt Barbara, Cathie, Mary, Grandma Daly", "segment_title": "Bride and flower girls outside church", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:31", "end_time": "00:05:41", "thumbnail_path": "thumbnails/Reel_10_00-05-31.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Men seated at formal banquet table", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:41", "end_time": "00:05:54", "thumbnail_path": "thumbnails/Reel_10_00-05-41.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Family seated at long banquet table", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:05:54", "end_time": "00:06:05", "thumbnail_path": "thumbnails/Reel_10_00-05-54.jpg", "estimated_year": "c. 1940s", "people": "Mom", "segment_title": "Two women seated at an outdoor gathering", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:05", "end_time": "00:06:26", "thumbnail_path": "thumbnails/Reel_10_00-06-05.jpg", "estimated_year": "1940s", "people": "Uncle Bob, Aunt Barbara", "segment_title": "Man and woman seated at formal event", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:26", "end_time": "00:06:43", "thumbnail_path": "thumbnails/Reel_10_00-06-26.jpg", "estimated_year": "c. 1950s", "people": "Uncle Bob, Aunt Barbara", "segment_title": "Bride and groom seated at reception", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:43", "end_time": "00:06:57", "thumbnail_path": "thumbnails/Reel_10_00-06-43.jpg", "estimated_year": "c. 1950s", "people": "Uncle Jim Daly, Uncle Bob, Aunt Barbara", "segment_title": "Bride and groom posing with parents", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:06:57", "end_time": "00:07:09", "thumbnail_path": "thumbnails/Reel_10_00-06-57.jpg", "estimated_year": "", "people": "", "segment_title": "Blank or overexposed film leader", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:09", "end_time": "00:07:33", "thumbnail_path": "thumbnails/Reel_10_00-07-09.jpg", "estimated_year": "1950s", "people": "Mary", "segment_title": "Boys in white shirts praying in church", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:33", "end_time": "00:07:45", "thumbnail_path": "thumbnails/Reel_10_00-07-33.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Girls in white dresses and angel wings", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:07:45", "end_time": "00:08:11", "thumbnail_path": "thumbnails/Reel_10_00-07-45.jpg", "estimated_year": "", "people": "", "segment_title": "Nuns and woman conversing outside building", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:11", "end_time": "00:08:30", "thumbnail_path": "thumbnails/Reel_10_00-08-11.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Girl in white dress on brick stoop", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:30", "end_time": "00:08:41", "thumbnail_path": "thumbnails/Reel_10_00-08-30.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Boy in suit and girl in white dress outdoors", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:41", "end_time": "00:08:57", "thumbnail_path": "thumbnails/Reel_10_00-08-41.jpg", "estimated_year": "", "people": "Jeanne, Mary", "segment_title": "Bride in lace cap and veil", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:08:57", "end_time": "00:09:29", "thumbnail_path": "thumbnails/Reel_10_00-08-57.jpg", "estimated_year": "1950s", "people": "Chris", "segment_title": "Boy in white suit and glasses smiling", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:09:29", "end_time": "00:09:39", "thumbnail_path": "thumbnails/Reel_10_00-09-29.jpg", "estimated_year": "1950s", "people": "Greg, Cathie, Tom, Chris", "segment_title": "Four children posing together on porch steps", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:09:39", "end_time": "00:09:57", "thumbnail_path": "thumbnails/Reel_10_00-09-39.jpg", "estimated_year": "1940s", "people": "Dad, Chris, Mary, Cathie, Greg", "segment_title": "Man in tuxedo with three children on porch", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:09:57", "end_time": "00:10:17", "thumbnail_path": "thumbnails/Reel_10_00-09-57.jpg", "estimated_year": "c. 1950", "people": "", "segment_title": "Group portrait of men and boys outdoors", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:10:17", "end_time": "00:10:52", "thumbnail_path": "thumbnails/Reel_10_00-10-17.jpg", "estimated_year": "", "people": "", "segment_title": "Exterior view of two-story house", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:10:52", "end_time": "00:11:10", "thumbnail_path": "thumbnails/Reel_10_00-10-52.jpg", "estimated_year": "c. 1950s", "people": "Tom, Chris, Mom", "segment_title": "Three people walking on a sidewalk", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:10", "end_time": "00:11:27", "thumbnail_path": "thumbnails/Reel_10_00-11-10.jpg", "estimated_year": "", "people": "", "segment_title": "Child standing behind venetian blinds", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:27", "end_time": "00:11:38", "thumbnail_path": "thumbnails/Reel_10_00-11-27.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Two children playing outside wooden house", "keep": "yes"}, {"reel_file": "Reel_10_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:11:38", "end_time": "00:11:59", "thumbnail_path": "thumbnails/Reel_10_00-11-38.jpg", "estimated_year": "1940s", "people": "Mom", "segment_title": "Woman standing in wooded area", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:15", "thumbnail_path": "thumbnails/Reel_11_00-00-00.jpg", "estimated_year": "c. 1950s", "people": "Bill", "segment_title": "Boys in white suits outside building", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:15", "end_time": "00:00:29", "thumbnail_path": "thumbnails/Reel_11_00-00-15.jpg", "estimated_year": "c. 1950s", "people": "Bill", "segment_title": "First Communion girls and boys outdoors", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:29", "end_time": "00:00:42", "thumbnail_path": "thumbnails/Reel_11_00-00-29.jpg", "estimated_year": "c. 1950s", "people": "Bill", "segment_title": "Boys in white suits outdoors", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:42", "end_time": "00:00:52", "thumbnail_path": "thumbnails/Reel_11_00-00-42.jpg", "estimated_year": "1940s", "people": "Bill", "segment_title": "Boy in white suit standing on porch", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:00:52", "end_time": "00:01:04", "thumbnail_path": "thumbnails/Reel_11_00-00-52.jpg", "estimated_year": "1940s", "people": "Bill", "segment_title": "Boy in white suit standing outside", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:04", "end_time": "00:01:16", "thumbnail_path": "thumbnails/Reel_11_00-01-04.jpg", "estimated_year": "1960s", "people": "Bill", "segment_title": "Smiling boy in white suit jacket", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:16", "end_time": "00:01:33", "thumbnail_path": "thumbnails/Reel_11_00-01-16.jpg", "estimated_year": "1950s", "people": "Bill, Greg", "segment_title": "Boy in white suit standing outdoors", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:33", "end_time": "00:01:53", "thumbnail_path": "thumbnails/Reel_11_00-01-33.jpg", "estimated_year": "1950s", "people": "Mom, Dotty, Uncle Ed Reily, Aunt Dinny, Grandma Daly", "segment_title": "Children seated at table with lamp", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:01:53", "end_time": "00:02:07", "thumbnail_path": "thumbnails/Reel_11_00-01-53.jpg", "estimated_year": "1960s", "people": "Greg, Chris", "segment_title": "Young boy in striped shirt and overalls", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:07", "end_time": "00:02:24", "thumbnail_path": "thumbnails/Reel_11_00-02-07.jpg", "estimated_year": "c. 1960s", "people": "Greg", "segment_title": "Toddler in red overalls waving outdoors", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:24", "end_time": "00:02:37", "thumbnail_path": "thumbnails/Reel_11_00-02-24.jpg", "estimated_year": "", "people": "", "segment_title": "Children playing outdoors on grass", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:37", "end_time": "00:02:52", "thumbnail_path": "thumbnails/Reel_11_00-02-37.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Group of men standing outside building", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:02:52", "end_time": "00:03:05", "thumbnail_path": "thumbnails/Reel_11_00-02-52.jpg", "estimated_year": "1970s", "people": "", "segment_title": "Young men standing outdoors at night", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:03:05", "end_time": "00:04:03", "thumbnail_path": "thumbnails/Reel_11_00-03-05.jpg", "estimated_year": "1960s", "people": "Aunt Dinny", "segment_title": "Baby crawling in inflatable pool", "keep": "yes"}, {"reel_file": "Reel_11_RelayVSRx2_d055_blurred_1440p.mp4", "youtube_id": "", "start_time": "00:04:03", "end_time": "00:04:33", "thumbnail_path": "thumbnails/Reel_11_00-04-03.jpg", "estimated_year": "1940s", "people": "Uncle Loyd", "segment_title": "Man holding small dog outdoors", "keep": "yes"}, {"reel_file": "Reel_12_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:10", "thumbnail_path": "thumbnails/Reel_12_00-00-00.jpg", "estimated_year": "1950s", "people": "Mary, Cathie", "segment_title": "Child in bathtub with adult assistance", "keep": "yes"}, {"reel_file": "Reel_12_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:10", "end_time": "00:00:23", "thumbnail_path": "thumbnails/Reel_12_00-00-10.jpg", "estimated_year": "1950s", "people": "Dad, Mary", "segment_title": "Young girl in white top sitting outdoors", "keep": "yes"}, {"reel_file": "Reel_12_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:23", "end_time": "00:00:44", "thumbnail_path": "thumbnails/Reel_12_00-00-23.jpg", "estimated_year": "", "people": "", "segment_title": "Boats on calm open water", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:23", "thumbnail_path": "thumbnails/Reel_13_00-00-00.jpg", "estimated_year": "", "people": "Chris", "segment_title": "Person rowing a small boat on water", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:23", "end_time": "00:00:38", "thumbnail_path": "thumbnails/Reel_13_00-00-23.jpg", "estimated_year": "1950s", "people": "Bill, Tom, Chris", "segment_title": "Young boy floating in water with board", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:38", "end_time": "00:01:00", "thumbnail_path": "thumbnails/Reel_13_00-00-38.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "Man carrying young girl on shoulders by lake", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:00", "end_time": "00:01:13", "thumbnail_path": "thumbnails/Reel_13_00-01-00.jpg", "estimated_year": "", "people": "", "segment_title": "Two people wading in large body of water", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:13", "end_time": "00:01:32", "thumbnail_path": "thumbnails/Reel_13_00-01-13.jpg", "estimated_year": "1950s", "people": "Bill, Tom, Chris", "segment_title": "Boys examining wooden object outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:32", "end_time": "00:01:45", "thumbnail_path": "thumbnails/Reel_13_00-01-32.jpg", "estimated_year": "1950s", "people": "Dad, Chris", "segment_title": "Man holding toddler on porch chair", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:45", "end_time": "00:01:56", "thumbnail_path": "thumbnails/Reel_13_00-01-45.jpg", "estimated_year": "1940s-1960s", "people": "", "segment_title": "People boarding rowboats at wooden dock", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:56", "end_time": "00:02:18", "thumbnail_path": "thumbnails/Reel_13_00-01-56.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Children on wooden dock by river", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:18", "end_time": "00:02:49", "thumbnail_path": "thumbnails/Reel_13_00-02-18.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Woman and child sitting in backyard chairs", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:49", "end_time": "00:03:20", "thumbnail_path": "thumbnails/Reel_13_00-02-49.jpg", "estimated_year": "1940s-1950s", "people": "Mom", "segment_title": "Woman roasting marshmallow over campfire", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:20", "end_time": "00:03:35", "thumbnail_path": "thumbnails/Reel_13_00-03-20.jpg", "estimated_year": "c. 1950s", "people": "Dotty, Bill, Tom, Chris", "segment_title": "Boy standing beside vintage car and truck", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:35", "end_time": "00:03:48", "thumbnail_path": "thumbnails/Reel_13_00-03-35.jpg", "estimated_year": "1950s", "people": "Dad, Greg", "segment_title": "Man holding toddler in blue overalls outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:48", "end_time": "00:04:02", "thumbnail_path": "thumbnails/Reel_13_00-03-48.jpg", "estimated_year": "c. 1950s", "people": "Dad, Greg", "segment_title": "Man and toddler gardening outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:02", "end_time": "00:04:13", "thumbnail_path": "thumbnails/Reel_13_00-04-02.jpg", "estimated_year": "c. 1955", "people": "", "segment_title": "Vintage car driving on dirt road", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:13", "end_time": "00:04:25", "thumbnail_path": "thumbnails/Reel_13_00-04-13.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Passengers riding in station wagon", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:25", "end_time": "00:04:46", "thumbnail_path": "thumbnails/Reel_13_00-04-25.jpg", "estimated_year": "", "people": "", "segment_title": "Small aircraft parked on airfield tarmac", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:46", "end_time": "00:05:03", "thumbnail_path": "thumbnails/Reel_13_00-04-46.jpg", "estimated_year": "c. 1940s", "people": "Dad", "segment_title": "Man seated before Lockheed Aeronautical building", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:03", "end_time": "00:05:23", "thumbnail_path": "thumbnails/Reel_13_00-05-03.jpg", "estimated_year": "1950s", "people": "Chris, Dad", "segment_title": "Man holding child outdoors near building", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:23", "end_time": "00:05:40", "thumbnail_path": "thumbnails/Reel_13_00-05-23.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "Children playing on coin-operated viewer", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:40", "end_time": "00:06:02", "thumbnail_path": "thumbnails/Reel_13_00-05-40.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Airplane tail on airport runway", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:02", "end_time": "00:06:26", "thumbnail_path": "thumbnails/Reel_13_00-06-02.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Boys in suits clapping at formal event", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:26", "end_time": "00:06:52", "thumbnail_path": "thumbnails/Reel_13_00-06-26.jpg", "estimated_year": "1940s", "people": "Tom, Aunt Mary, Mom", "segment_title": "Nun and boys outside building", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:52", "end_time": "00:07:12", "thumbnail_path": "thumbnails/Reel_13_00-06-52.jpg", "estimated_year": "1950s", "people": "Tom", "segment_title": "Portrait of boy in suit and glasses", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:12", "end_time": "00:07:25", "thumbnail_path": "thumbnails/Reel_13_00-07-12.jpg", "estimated_year": "1960s", "people": "Tom", "segment_title": "Boy in suit and glasses indoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:25", "end_time": "00:07:46", "thumbnail_path": "thumbnails/Reel_13_00-07-25.jpg", "estimated_year": "1950s", "people": "Tom, Cathie", "segment_title": "Boy holding crying baby outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:46", "end_time": "00:07:58", "thumbnail_path": "thumbnails/Reel_13_00-07-46.jpg", "estimated_year": "1950s", "people": "Tom, Cathie", "segment_title": "Boy in suit and glasses speaking outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:58", "end_time": "00:08:11", "thumbnail_path": "thumbnails/Reel_13_00-07-58.jpg", "estimated_year": "1940s", "people": "Cathie, Greg, Chris", "segment_title": "Toddler in blue hat eating snack", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:11", "end_time": "00:08:22", "thumbnail_path": "thumbnails/Reel_13_00-08-11.jpg", "estimated_year": "1940s", "people": "Chris, Greg", "segment_title": "Two young boys waving outdoors", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:22", "end_time": "00:09:12", "thumbnail_path": "thumbnails/Reel_13_00-08-22.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Woman in white dress and floral headpiece", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:12", "end_time": "00:09:22", "thumbnail_path": "thumbnails/Reel_13_00-09-12.jpg", "estimated_year": "1950s", "people": "Dotty", "segment_title": "Group of women in formal hats and dresses", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:22", "end_time": "00:09:32", "thumbnail_path": "thumbnails/Reel_13_00-09-22.jpg", "estimated_year": "1940s", "people": "Dotty", "segment_title": "Procession of women in sailor hats", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:32", "end_time": "00:09:45", "thumbnail_path": "thumbnails/Reel_13_00-09-32.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Young girl in crowd at event", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:45", "end_time": "00:09:55", "thumbnail_path": "thumbnails/Reel_13_00-09-45.jpg", "estimated_year": "", "people": "Grandpa Sessler, Dotty", "segment_title": "Couple sitting in dimly lit interior", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:55", "end_time": "00:10:10", "thumbnail_path": "thumbnails/Reel_13_00-09-55.jpg", "estimated_year": "1940s", "people": "Mom, Aunt Mary", "segment_title": "Two women in hats and coats", "keep": "yes"}, {"reel_file": "Reel_13_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:10:10", "end_time": "00:10:21", "thumbnail_path": "thumbnails/Reel_13_00-10-10.jpg", "estimated_year": "1950s", "people": "Greg", "segment_title": "Young boy playing with tricycle in yard", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:13", "thumbnail_path": "thumbnails/Reel_14_00-00-00.jpg", "estimated_year": "1950s", "people": "Mary", "segment_title": "Toddler climbing on outdoor play equipment", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:13", "end_time": "00:00:25", "thumbnail_path": "thumbnails/Reel_14_00-00-13.jpg", "estimated_year": "", "people": "Mary", "segment_title": "Toddler playing in outdoor sandbox", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:25", "end_time": "00:00:40", "thumbnail_path": "thumbnails/Reel_14_00-00-25.jpg", "estimated_year": "1950s", "people": "Mary", "segment_title": "Toddler playing in wading pool", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:40", "end_time": "00:00:50", "thumbnail_path": "thumbnails/Reel_14_00-00-40.jpg", "estimated_year": "1950s", "people": "Greg", "segment_title": "Boy walking across grassy lawn", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:50", "end_time": "00:01:11", "thumbnail_path": "thumbnails/Reel_14_00-00-50.jpg", "estimated_year": "1940s-1950s", "people": "Mary, Greg", "segment_title": "Two young children sitting on porch steps", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:11", "end_time": "00:02:16", "thumbnail_path": "thumbnails/Reel_14_00-01-11.jpg", "estimated_year": "", "people": "", "segment_title": "Dark frame with minimal visible detail", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:16", "end_time": "00:02:28", "thumbnail_path": "thumbnails/Reel_14_00-02-16.jpg", "estimated_year": "", "people": "", "segment_title": "Group of people standing outdoors near trees", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:28", "end_time": "00:03:29", "thumbnail_path": "thumbnails/Reel_14_00-02-28.jpg", "estimated_year": "c. 1950s", "people": "Mary", "segment_title": "Toddler riding metal spring animal toy", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:29", "end_time": "00:04:02", "thumbnail_path": "thumbnails/Reel_14_00-03-29.jpg", "estimated_year": "1940s", "people": "Tom, Mary, Chris, Greg", "segment_title": "Boy riding bicycle on sidewalk", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:02", "end_time": "00:04:13", "thumbnail_path": "thumbnails/Reel_14_00-04-02.jpg", "estimated_year": "1940s", "people": "Chris", "segment_title": "Children sitting in cardboard boxes outdoors", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:13", "end_time": "00:04:27", "thumbnail_path": "thumbnails/Reel_14_00-04-13.jpg", "estimated_year": "c. 1950s", "people": "Chris, Mary", "segment_title": "Young children playing in cardboard boxes", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:27", "end_time": "00:04:41", "thumbnail_path": "thumbnails/Reel_14_00-04-27.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Grandmother holding newborn baby outdoors", "keep": "yes"}, {"reel_file": "Reel_14_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:41", "end_time": "00:04:53", "thumbnail_path": "thumbnails/Reel_14_00-04-41.jpg", "estimated_year": "c. 1940s", "people": "", "segment_title": "Elderly couple holding newborn baby", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:14", "thumbnail_path": "thumbnails/Reel_15_00-00-00.jpg", "estimated_year": "1960s", "people": "", "segment_title": "People swimming and playing in pool", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:14", "end_time": "00:00:34", "thumbnail_path": "thumbnails/Reel_15_00-00-14.jpg", "estimated_year": "1940s-1950s", "people": "", "segment_title": "Swimmers at outdoor public pool", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:34", "end_time": "00:01:01", "thumbnail_path": "thumbnails/Reel_15_00-00-34.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Swimmers at outdoor public pool", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:01", "end_time": "00:01:11", "thumbnail_path": "thumbnails/Reel_15_00-01-01.jpg", "estimated_year": "1950s", "people": "Dad, Greg", "segment_title": "Man and child beside backyard swimming pool", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:11", "end_time": "00:01:36", "thumbnail_path": "thumbnails/Reel_15_00-01-11.jpg", "estimated_year": "1950s", "people": "Greg, Dad", "segment_title": "Man helping toddler at outdoor table", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:36", "end_time": "00:01:48", "thumbnail_path": "thumbnails/Reel_15_00-01-36.jpg", "estimated_year": "", "people": "Greg", "segment_title": "Toddler sitting in lawn chair eating", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:48", "end_time": "00:02:08", "thumbnail_path": "thumbnails/Reel_15_00-01-48.jpg", "estimated_year": "1940s-1960s", "people": "Mom, Cathie", "segment_title": "Crying baby held by smiling woman", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:08", "end_time": "00:02:21", "thumbnail_path": "thumbnails/Reel_15_00-02-08.jpg", "estimated_year": "", "people": "Cathie", "segment_title": "Infant lying on stomach on patterned blanket", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:21", "end_time": "00:02:34", "thumbnail_path": "thumbnails/Reel_15_00-02-21.jpg", "estimated_year": "", "people": "", "segment_title": "Stack of boxes including Hotech and Armed Forces Journal", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:34", "end_time": "00:02:51", "thumbnail_path": "thumbnails/Reel_15_00-02-34.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Wooden rocking horse and wrapped gifts", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:51", "end_time": "00:03:04", "thumbnail_path": "thumbnails/Reel_15_00-02-51.jpg", "estimated_year": "1950s", "people": "Cathie", "segment_title": "Two boys in pajamas opening a box", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:04", "end_time": "00:03:17", "thumbnail_path": "thumbnails/Reel_15_00-03-04.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Close-up portrait of toddler in white dress", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:17", "end_time": "00:03:51", "thumbnail_path": "thumbnails/Reel_15_00-03-17.jpg", "estimated_year": "", "people": "Cathie", "segment_title": "Close-up portrait of toddler in lace", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:51", "end_time": "00:04:08", "thumbnail_path": "thumbnails/Reel_15_00-03-51.jpg", "estimated_year": "c. 1970s", "people": "Cathie", "segment_title": "Toddler holding football program beside telescope", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:08", "end_time": "00:04:28", "thumbnail_path": "thumbnails/Reel_15_00-04-08.jpg", "estimated_year": "1940s", "people": "Mary", "segment_title": "Young girl in red dress holding flower", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:28", "end_time": "00:04:38", "thumbnail_path": "thumbnails/Reel_15_00-04-28.jpg", "estimated_year": "1950s", "people": "Bill, Tom", "segment_title": "Child in football uniform kneeling outdoors", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:38", "end_time": "00:04:51", "thumbnail_path": "thumbnails/Reel_15_00-04-38.jpg", "estimated_year": "1960s", "people": "Bill, Tom", "segment_title": "Person wearing football helmet and jersey", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:51", "end_time": "00:05:03", "thumbnail_path": "thumbnails/Reel_15_00-04-51.jpg", "estimated_year": "1940s-1960s", "people": "", "segment_title": "Child decorating Christmas tree indoors", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:03", "end_time": "00:05:15", "thumbnail_path": "thumbnails/Reel_15_00-05-03.jpg", "estimated_year": "c. 1940s", "people": "Greg", "segment_title": "Young boy examining toy car by Christmas tree", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:15", "end_time": "00:06:05", "thumbnail_path": "thumbnails/Reel_15_00-05-15.jpg", "estimated_year": "c. 1940s", "people": "Greg", "segment_title": "Boy opening Christmas presents by tree", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:05", "end_time": "00:06:41", "thumbnail_path": "thumbnails/Reel_15_00-06-05.jpg", "estimated_year": "1950s", "people": "Bill, Greg, Chris, Mary", "segment_title": "Boys examining object on floor", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:41", "end_time": "00:06:53", "thumbnail_path": "thumbnails/Reel_15_00-06-41.jpg", "estimated_year": "c. 1950s", "people": "Tom, Dotty, Mary", "segment_title": "Toddler playing with toys by Christmas tree", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:53", "end_time": "00:07:33", "thumbnail_path": "thumbnails/Reel_15_00-06-53.jpg", "estimated_year": "", "people": "", "segment_title": "Decorated Christmas tree with ornaments and topper", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:33", "end_time": "00:07:43", "thumbnail_path": "thumbnails/Reel_15_00-07-33.jpg", "estimated_year": "1940s", "people": "Mary", "segment_title": "Adult swinging child by arms indoors", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:43", "end_time": "00:08:21", "thumbnail_path": "thumbnails/Reel_15_00-07-43.jpg", "estimated_year": "1940s", "people": "Mary", "segment_title": "Toddler sitting on floor near Christmas tree", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:21", "end_time": "00:08:40", "thumbnail_path": "thumbnails/Reel_15_00-08-21.jpg", "estimated_year": "1940s-1960s", "people": "Mary, Greg", "segment_title": "Child in winter coat and hat playing in snow", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:40", "end_time": "00:08:52", "thumbnail_path": "thumbnails/Reel_15_00-08-40.jpg", "estimated_year": "1960s", "people": "Greg, Mary", "segment_title": "Children playing in snowy backyard", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:52", "end_time": "00:09:05", "thumbnail_path": "thumbnails/Reel_15_00-08-52.jpg", "estimated_year": "", "people": "", "segment_title": "Child in winter coat beside snow-covered rock", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:05", "end_time": "00:09:25", "thumbnail_path": "thumbnails/Reel_15_00-09-05.jpg", "estimated_year": "", "people": "", "segment_title": "Children playing in snowy backyard", "keep": "yes"}, {"reel_file": "Reel_15_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:09:25", "end_time": "00:09:56", "thumbnail_path": "thumbnails/Reel_15_00-09-25.jpg", "estimated_year": "", "people": "Greg", "segment_title": "Smiling child in patterned outfit close-up", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:29", "thumbnail_path": "thumbnails/Reel_16_00-00-00.jpg", "estimated_year": "", "people": "Greg, Chris", "segment_title": "Dark frame with minimal visible detail", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:29", "end_time": "00:00:54", "thumbnail_path": "thumbnails/Reel_16_00-00-29.jpg", "estimated_year": "1940s-1960s", "people": "Greg, Chris", "segment_title": "Children playing in deep snow", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:54", "end_time": "00:01:14", "thumbnail_path": "thumbnails/Reel_16_00-00-54.jpg", "estimated_year": "", "people": "Bill, Tom, Jeanne, Chris, Greg, Cathie, Mary", "segment_title": "Dark opening in snow or ice", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:14", "end_time": "00:01:26", "thumbnail_path": "thumbnails/Reel_16_00-01-14.jpg", "estimated_year": "1950s", "people": "Dotty, Bill, Tom, Jeanne, Greg, Cathie, Mary", "segment_title": "Children sitting on grass outdoors", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:26", "end_time": "00:01:37", "thumbnail_path": "thumbnails/Reel_16_00-01-26.jpg", "estimated_year": "1940s", "people": "Dotty, Bill, Tom, Jeanne, Chris, Greg, Cathie, Mary", "segment_title": "Child seated at outdoor table with bottles", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:37", "end_time": "00:01:48", "thumbnail_path": "thumbnails/Reel_16_00-01-37.jpg", "estimated_year": "1960s", "people": "Greg, Dotty, Chuck", "segment_title": "Dotty's Wedding", "keep": "yes"}, {"reel_file": "Reel_16_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:48", "end_time": "00:02:11", "thumbnail_path": "thumbnails/Reel_16_00-01-48.jpg", "estimated_year": "1940s", "people": "", "segment_title": "People gathered outside a house", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:18", "thumbnail_path": "thumbnails/Reel_17_00-00-00.jpg", "estimated_year": "c. 1960s", "people": "", "segment_title": "Decorated wedding car driving on road", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:18", "end_time": "00:00:37", "thumbnail_path": "thumbnails/Reel_17_00-00-18.jpg", "estimated_year": "", "people": "", "segment_title": "Blank film leader or overexposed frame", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:37", "end_time": "00:00:48", "thumbnail_path": "thumbnails/Reel_17_00-00-37.jpg", "estimated_year": "", "people": "", "segment_title": "Close-up of wall surface with hair", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:48", "end_time": "00:01:26", "thumbnail_path": "thumbnails/Reel_17_00-00-48.jpg", "estimated_year": "", "people": "", "segment_title": "View of aircraft wing above clouds", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:26", "end_time": "00:01:38", "thumbnail_path": "thumbnails/Reel_17_00-01-26.jpg", "estimated_year": "", "people": "", "segment_title": "Sunlight filtering through dense tree canopy", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:38", "end_time": "00:01:55", "thumbnail_path": "thumbnails/Reel_17_00-01-38.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Boy performing circus act on barrel", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:55", "end_time": "00:02:07", "thumbnail_path": "thumbnails/Reel_17_00-01-55.jpg", "estimated_year": "", "people": "", "segment_title": "White parrot in outdoor enclosure area", "keep": "yes"}, {"reel_file": "Reel_17_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:07", "end_time": "00:02:27", "thumbnail_path": "thumbnails/Reel_17_00-02-07.jpg", "estimated_year": "1940s", "people": "Cathie", "segment_title": "Parrot Jungle", "keep": "yes"}, {"reel_file": "Reel_18_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:12", "thumbnail_path": "thumbnails/Reel_18_00-00-00.jpg", "estimated_year": "1960s", "people": "Greg", "segment_title": "Parrot Jungle", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:11", "thumbnail_path": "thumbnails/Reel_19_00-00-00.jpg", "estimated_year": "", "people": "", "segment_title": "Waves crashing on sandy beach shore", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:11", "end_time": "00:00:21", "thumbnail_path": "thumbnails/Reel_19_00-00-11.jpg", "estimated_year": "", "people": "", "segment_title": "Residential street view partially obscured by tree", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:21", "end_time": "00:00:41", "thumbnail_path": "thumbnails/Reel_19_00-00-21.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "Boys playing with model train set", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:41", "end_time": "00:01:09", "thumbnail_path": "thumbnails/Reel_19_00-00-41.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Baby in white dress holding spoon", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:09", "end_time": "00:01:43", "thumbnail_path": "thumbnails/Reel_19_00-01-09.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Baby sitting in high chair", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:43", "end_time": "00:02:18", "thumbnail_path": "thumbnails/Reel_19_00-01-43.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Infant sitting in bubble chair", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:18", "end_time": "00:02:33", "thumbnail_path": "thumbnails/Reel_19_00-02-18.jpg", "estimated_year": "1960s", "people": "", "segment_title": "Man and child at Washington Monument overlook", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:33", "end_time": "00:02:46", "thumbnail_path": "thumbnails/Reel_19_00-02-33.jpg", "estimated_year": "", "people": "", "segment_title": "United States Capitol dome exterior view", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:46", "end_time": "00:03:06", "thumbnail_path": "thumbnails/Reel_19_00-02-46.jpg", "estimated_year": "", "people": "", "segment_title": "Rows of white headstones in cemetery", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:06", "end_time": "00:03:21", "thumbnail_path": "thumbnails/Reel_19_00-03-06.jpg", "estimated_year": "", "people": "", "segment_title": "Dark blurry outdoor scene or ground", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:21", "end_time": "00:03:32", "thumbnail_path": "thumbnails/Reel_19_00-03-21.jpg", "estimated_year": "", "people": "", "segment_title": "Child playing in outdoor sandbox area", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:32", "end_time": "00:03:54", "thumbnail_path": "thumbnails/Reel_19_00-03-32.jpg", "estimated_year": "", "people": "", "segment_title": "Backyard sandbox and picket fence", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:54", "end_time": "00:04:15", "thumbnail_path": "thumbnails/Reel_19_00-03-54.jpg", "estimated_year": "", "people": "", "segment_title": "Neoclassical building facade with columns", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:15", "end_time": "00:04:50", "thumbnail_path": "thumbnails/Reel_19_00-04-15.jpg", "estimated_year": "1960s", "people": "", "segment_title": "Soldier marching before crowd at ceremony", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:50", "end_time": "00:05:00", "thumbnail_path": "thumbnails/Reel_19_00-04-50.jpg", "estimated_year": "", "people": "", "segment_title": "Washington Monument and Jefferson Memorial skyline view", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:00", "end_time": "00:05:31", "thumbnail_path": "thumbnails/Reel_19_00-05-00.jpg", "estimated_year": "", "people": "", "segment_title": "Dark house exterior with lit windows", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:31", "end_time": "00:05:49", "thumbnail_path": "thumbnails/Reel_19_00-05-31.jpg", "estimated_year": "", "people": "", "segment_title": "Dark interior view through window frame", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:49", "end_time": "00:06:02", "thumbnail_path": "thumbnails/Reel_19_00-05-49.jpg", "estimated_year": "1960s", "people": "Grandma Daly", "segment_title": "Woman holding child in red dress", "keep": "yes"}, {"reel_file": "Reel_19_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:02", "end_time": "00:06:17", "thumbnail_path": "thumbnails/Reel_19_00-06-02.jpg", "estimated_year": "1940s", "people": "Tom, Cathie, Uncle Jim Daly, Bill", "segment_title": "Woman holding young girl indoors", "keep": "yes"}, {"reel_file": "Reel_20_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:20", "thumbnail_path": "thumbnails/Reel_20_00-00-00.jpg", "estimated_year": "1950s", "people": "Uncle Jim Daly, Grandpa Daly", "segment_title": "Man in suit sitting on sofa", "keep": "yes"}, {"reel_file": "Reel_20_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:20", "end_time": "00:00:39", "thumbnail_path": "thumbnails/Reel_20_00-00-20.jpg", "estimated_year": "1950s", "people": "Bill, Tom, Mom", "segment_title": "Two boys talking indoors", "keep": "yes"}, {"reel_file": "Reel_20_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:39", "end_time": "00:00:57", "thumbnail_path": "thumbnails/Reel_20_00-00-39.jpg", "estimated_year": "1960s", "people": "Dotty, Jeanne, Cathie", "segment_title": "Christmas", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:17", "thumbnail_path": "thumbnails/Reel_21_00-00-00.jpg", "estimated_year": "c. 1950s", "people": "Mom", "segment_title": "Woman seated beside Christmas tree", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:17", "end_time": "00:00:51", "thumbnail_path": "thumbnails/Reel_21_00-00-17.jpg", "estimated_year": "1960s", "people": "Dotty, Mom, Jeanne, Cathie", "segment_title": "Christmas", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:51", "end_time": "00:01:03", "thumbnail_path": "thumbnails/Reel_21_00-00-51.jpg", "estimated_year": "1940s", "people": "Dotty, Cathie, Greg, Mary, Mom", "segment_title": "Young girl in red dress indoors", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:03", "end_time": "00:01:29", "thumbnail_path": "thumbnails/Reel_21_00-01-03.jpg", "estimated_year": "1940s", "people": "Aunt Patty, Chris, Buddy Bower", "segment_title": "Man in suit and tie indoors", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:29", "end_time": "00:02:06", "thumbnail_path": "thumbnails/Reel_21_00-01-29.jpg", "estimated_year": "1940s", "people": "Grandpa Sessler, Dotty, Jeanne, Buddy Bower, Aunt Patty, Greg, Uncle Loyd", "segment_title": "Children at dining table with food", "keep": "yes"}, {"reel_file": "Reel_21_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:06", "end_time": "00:02:17", "thumbnail_path": "thumbnails/Reel_21_00-02-06.jpg", "estimated_year": "1940s", "people": "Mom", "segment_title": "Profile portrait of woman in dim interior", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:00", "end_time": "00:00:12", "thumbnail_path": "thumbnails/Reel_22_00-00-00.jpg", "estimated_year": "c. 1950s", "people": "Bill, Tom, Jeanne, Chris, Mary, Cathie, Greg", "segment_title": "Family meal at kitchen table", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:12", "end_time": "00:00:33", "thumbnail_path": "thumbnails/Reel_22_00-00-12.jpg", "estimated_year": "1960s", "people": "Uncle Ed Reily, Dotty, Bill, Tom, Jeanne, Buddy Bower, Chris, Mary, Cathie, Greg", "segment_title": "Boys drinking at holiday dinner table", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:33", "end_time": "00:00:48", "thumbnail_path": "thumbnails/Reel_22_00-00-33.jpg", "estimated_year": "", "people": "Grandma Sessler, Jeanne, Dotty", "segment_title": "Grandma dancing the night away!", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:00:48", "end_time": "00:01:03", "thumbnail_path": "thumbnails/Reel_22_00-00-48.jpg", "estimated_year": "1960s", "people": "Mom", "segment_title": "Smiling woman holding an object indoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:03", "end_time": "00:01:19", "thumbnail_path": "thumbnails/Reel_22_00-01-03.jpg", "estimated_year": "1940s", "people": "Grandpa Sessler", "segment_title": "Man in suit holding wrapped gift", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:19", "end_time": "00:01:49", "thumbnail_path": "thumbnails/Reel_22_00-01-19.jpg", "estimated_year": "", "people": "Dad, Mom, Grandpa Sessler, Grandma Sessler, Aunt Dinny", "segment_title": "Dark blue sky or water scene", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:01:49", "end_time": "00:02:18", "thumbnail_path": "thumbnails/Reel_22_00-01-49.jpg", "estimated_year": "c. 1945", "people": "Mom, Dad", "segment_title": "Bride and groom in military uniform", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:02:18", "end_time": "00:03:07", "thumbnail_path": "thumbnails/Reel_22_00-02-18.jpg", "estimated_year": "1940s", "people": "Bill, Dad, Mom, Aunt Dinny, Grandma Sessler, Grandma Daly", "segment_title": "Bride and groom surrounded by wedding guests", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:07", "end_time": "00:03:17", "thumbnail_path": "thumbnails/Reel_22_00-03-07.jpg", "estimated_year": "1940s", "people": "Dad, Mom, Aunt Mary", "segment_title": "Bride and groom with officiating nun", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:17", "end_time": "00:03:37", "thumbnail_path": "thumbnails/Reel_22_00-03-17.jpg", "estimated_year": "1940s", "people": "Dad, Mom", "segment_title": "Group portrait including nun and military uniform", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:37", "end_time": "00:03:57", "thumbnail_path": "thumbnails/Reel_22_00-03-37.jpg", "estimated_year": "c. 1945", "people": "Dad, Mom", "segment_title": "Soldier in uniform kissing bride", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:03:57", "end_time": "00:04:07", "thumbnail_path": "thumbnails/Reel_22_00-03-57.jpg", "estimated_year": "c. 1940s", "people": "Dad, Mom", "segment_title": "Bride and groom in military uniform", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:07", "end_time": "00:04:17", "thumbnail_path": "thumbnails/Reel_22_00-04-07.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Bride and groom with nun and guest", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:17", "end_time": "00:04:27", "thumbnail_path": "thumbnails/Reel_22_00-04-17.jpg", "estimated_year": "c. 1940s", "people": "Dad, Mom, Aunt Mary", "segment_title": "Bride and groom posing with nun and woman", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:27", "end_time": "00:04:37", "thumbnail_path": "thumbnails/Reel_22_00-04-27.jpg", "estimated_year": "1940s", "people": "Mom, Dad, Grandpa Sessler, Aunt Dinny", "segment_title": "Group of people gathered in dark room", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:37", "end_time": "00:04:58", "thumbnail_path": "thumbnails/Reel_22_00-04-37.jpg", "estimated_year": "1940s", "people": "Mom, Grandpa Sessler, Dad, Aunt Dinny", "segment_title": "Smiling woman in red dress indoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:04:58", "end_time": "00:05:28", "thumbnail_path": "thumbnails/Reel_22_00-04-58.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Line of boys in white uniforms", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:28", "end_time": "00:05:54", "thumbnail_path": "thumbnails/Reel_22_00-05-28.jpg", "estimated_year": "1940s", "people": "", "segment_title": "Children in uniform standing before adults", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:05:54", "end_time": "00:06:24", "thumbnail_path": "thumbnails/Reel_22_00-05-54.jpg", "estimated_year": "c. 1950s", "people": "", "segment_title": "Two women conversing outdoors near street", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:24", "end_time": "00:06:49", "thumbnail_path": "thumbnails/Reel_22_00-06-24.jpg", "estimated_year": "1940s", "people": "Dad", "segment_title": "Man and boy posing outdoors in suit", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:06:49", "end_time": "00:07:15", "thumbnail_path": "thumbnails/Reel_22_00-06-49.jpg", "estimated_year": "1940s-1960s", "people": "", "segment_title": "Graduates in caps and gowns", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:15", "end_time": "00:07:45", "thumbnail_path": "thumbnails/Reel_22_00-07-15.jpg", "estimated_year": "1970s", "people": "", "segment_title": "Graduates in white caps and gowns", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:07:45", "end_time": "00:08:11", "thumbnail_path": "thumbnails/Reel_22_00-07-45.jpg", "estimated_year": "", "people": "Dotty", "segment_title": "Wide view of large waterfall", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:11", "end_time": "00:08:27", "thumbnail_path": "thumbnails/Reel_22_00-08-11.jpg", "estimated_year": "1970s", "people": "Grandma Sessler, Cathie", "segment_title": "Elderly woman opening wrapped gifts indoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:27", "end_time": "00:08:50", "thumbnail_path": "thumbnails/Reel_22_00-08-27.jpg", "estimated_year": "1960s", "people": "Dotty, Mom, Grandma Sessler, Cathie", "segment_title": "Woman peeling banana indoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:08:50", "end_time": "00:10:09", "thumbnail_path": "thumbnails/Reel_22_00-08-50.jpg", "estimated_year": "1950s", "people": "Mary, Dotty, Bill, Tom, Jeanne, Chris, Greg, Cathie", "segment_title": "Child standing beside tiered celebration cake", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:10:09", "end_time": "00:10:23", "thumbnail_path": "thumbnails/Reel_22_00-10-09.jpg", "estimated_year": "1940s", "people": "Mom, Mary, Aunt Mary, Jeanne", "segment_title": "Bride in white dress and veil", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:10:23", "end_time": "00:10:33", "thumbnail_path": "thumbnails/Reel_22_00-10-23.jpg", "estimated_year": "", "people": "Mary, Bud", "segment_title": "Bride and groom sitting in garden", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:10:33", "end_time": "00:11:00", "thumbnail_path": "thumbnails/Reel_22_00-10-33.jpg", "estimated_year": "1940s", "people": "Mary, Mom", "segment_title": "Woman and girl in costume outside house", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:11:00", "end_time": "00:11:21", "thumbnail_path": "thumbnails/Reel_22_00-11-00.jpg", "estimated_year": "1940s", "people": "Mary", "segment_title": "Young girl in white dress and veil sitting on steps", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:11:21", "end_time": "00:11:32", "thumbnail_path": "thumbnails/Reel_22_00-11-21.jpg", "estimated_year": "1940s-1970s", "people": "Mary", "segment_title": "Bride in white dress and veil", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:11:32", "end_time": "00:11:46", "thumbnail_path": "thumbnails/Reel_22_00-11-32.jpg", "estimated_year": "", "people": "Mary, Nancy Nista", "segment_title": "Children in costume playing outdoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:11:46", "end_time": "00:11:58", "thumbnail_path": "thumbnails/Reel_22_00-11-46.jpg", "estimated_year": "1940s", "people": "Mary, Nancy Nista", "segment_title": "Girl in white dress and veil outdoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:11:58", "end_time": "00:12:16", "thumbnail_path": "thumbnails/Reel_22_00-11-58.jpg", "estimated_year": "", "people": "Mary, Nancy Nista", "segment_title": "Two girls in veils reading books", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:12:16", "end_time": "00:12:37", "thumbnail_path": "thumbnails/Reel_22_00-12-16.jpg", "estimated_year": "1940s", "people": "Dad, Mary", "segment_title": "Man in suit and girl in white dress", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:12:37", "end_time": "00:12:57", "thumbnail_path": "thumbnails/Reel_22_00-12-37.jpg", "estimated_year": "c. 1950s", "people": "Tom, Mary", "segment_title": "Girl in white dress posing outdoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:12:57", "end_time": "00:13:14", "thumbnail_path": "thumbnails/Reel_22_00-12-57.jpg", "estimated_year": "1950s", "people": "", "segment_title": "Close-up of people in vehicle", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:13:14", "end_time": "00:13:29", "thumbnail_path": "thumbnails/Reel_22_00-13-14.jpg", "estimated_year": "1960s", "people": "Cathie, Dad, Tom", "segment_title": "Group of adults standing and conversing outdoors", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:13:29", "end_time": "00:13:40", "thumbnail_path": "thumbnails/Reel_22_00-13-29.jpg", "estimated_year": "", "people": "Jeanne", "segment_title": "Two figures in rain overlooking landscape", "keep": "yes"}, {"reel_file": "Reel_22_RelayVSRx2_d055_1440p.mp4", "youtube_id": "", "start_time": "00:13:40", "end_time": "00:13:58", "thumbnail_path": "thumbnails/Reel_22_00-13-40.jpg", "estimated_year": "1970s", "people": "", "segment_title": "Silhouetted figure overlooking snowy mountain landscape", "keep": "yes"}]}</script>
+  <script>
+    (() => {
+      const COLS = [
+        "reel_file",
+        "youtube_id",
+        "start_time",
+        "end_time",
+        "thumbnail_path",
+        "estimated_year",
+        "people",
+        "segment_title",
+        "keep"
+      ];
+      const CORE_PEOPLE_ORDER = [
+        "Cathie", "Mary", "Greg", "Chris", "Tom", "Bill", "Jeanne", "Dotty",
+        "Mom", "Dad",
+        "Grandma Sessler", "Grandpa Sessler", "Grandma Daly", "Grandpa Daly"
+      ];
+      const DEFAULT_PEOPLE = [
+        ...CORE_PEOPLE_ORDER,
+        "Aunt Barbara", "Aunt Dinny", "Aunt Georgia", "Aunt Mary", "Aunt Patty",
+        "Uncle Bob", "Uncle Ed Bower", "Uncle Ed Reily", "Uncle Jim Daly", "Uncle Loyd",
+        "Bud", "Buddy Bower", "Chuck", "Nancy Nista"
+      ];
+      const embedded = JSON.parse(document.getElementById("embedded-data").textContent);
+      const PORTABLE_THUMBS_ONLY = Boolean(embedded.portableThumbsOnly);
+      const THUMB_PREFIX = embedded.thumbPrefix ?? "../";
+      const EXPORT_FILENAME = embedded.exportFilename || "master_timeline.csv";
+      const STORAGE_KEY = embedded.storageKey || "ohlsen_timeline_editor_v1";
+
+      let rows = [];
+      let activeReel = "ALL";
+      let activeFilter = "all";
+      let searchQuery = "";
+      let saveTimer = null;
+
+      const appEl = document.getElementById("app");
+      const statsBar = document.getElementById("stats-bar");
+      const saveStatus = document.getElementById("save-status");
+      const reelSelect = document.getElementById("reel-select");
+      const searchInput = document.getElementById("search-input");
+      const newerBanner = document.getElementById("newer-banner");
+      const lightbox = document.getElementById("lightbox");
+      const lbImg = document.getElementById("lb-img");
+      const lbCaption = document.getElementById("lb-caption");
+      const playerDialog = document.getElementById("player-dialog");
+      const plVideo = document.getElementById("pl-video");
+      const plTitle = document.getElementById("pl-title");
+      const plSub = document.getElementById("pl-sub");
+      const plQuality = document.getElementById("pl-quality");
+      const plAutoPause = document.getElementById("pl-auto-pause");
+      const plSegTitle = document.getElementById("pl-seg-title");
+      const plYear = document.getElementById("pl-year");
+      const plPeople = document.getElementById("pl-people");
+      let activePlayerIdx = -1;
+      let activePlayerEndSec = 0;
+      let activePlayerStartSec = 0;
+
+      function videoSrcForReel(reelFile, quality) {
+        if (quality === "960p") {
+          const baseName = reelFile.replace(/_1440p\.mp4$/i, ".mp4");
+          return "../" + encodeURIComponent(baseName);
+        }
+        return "../1440p/" + encodeURIComponent(reelFile);
+      }
+
+      function openPlayer(idx) {
+        if (idx < 0 || idx >= rows.length) return;
+        const r = rows[idx];
+        activePlayerIdx = idx;
+        activePlayerStartSec = hmsToSec(r.start_time);
+        activePlayerEndSec = hmsToSec(r.end_time);
+
+        const reelRows = rows.filter(x => x.reel_file === r.reel_file);
+        const sceneNum = reelRows.indexOf(r) + 1;
+        plTitle.textContent = `${reelLabel(r.reel_file)} · Scene #${sceneNum}` + (r.segment_title.trim() ? ` — ${r.segment_title}` : "");
+        plSub.textContent = `${r.start_time} → ${r.end_time} (${formatDur(activePlayerEndSec - activePlayerStartSec)})`;
+        plSegTitle.value = r.segment_title;
+        plYear.value = r.estimated_year;
+        plPeople.value = r.people;
+
+        const targetSrc = videoSrcForReel(r.reel_file, plQuality.value);
+        const curSrcAttr = plVideo.getAttribute("data-base-src") || "";
+        const seekAndPlay = () => {
+          try {
+            plVideo.currentTime = activePlayerStartSec;
+          } catch {}
+          plVideo.play().catch(() => {});
+        };
+        if (curSrcAttr !== targetSrc) {
+          plVideo.setAttribute("data-base-src", targetSrc);
+          plVideo.src = targetSrc;
+          plVideo.addEventListener("loadedmetadata", seekAndPlay, { once: true });
+        } else {
+          seekAndPlay();
+        }
+        if (!playerDialog.open) playerDialog.showModal();
+      }
+
+      function reelLabel(filename) {
+        const m = /^(Reel_\d+)/i.exec(filename || "");
+        return m ? m[1].replace("_", " ") : (filename || "Unknown");
+      }
+
+      function thumbSrc(relPath) {
+        if (!relPath) return "";
+        const normalized = relPath.replace(/\\/g, "/").replace(/^\/+/, "");
+        return THUMB_PREFIX + normalized;
+      }
+
+      function hmsToSec(s) {
+        const parts = String(s || "0:0:0").split(":").map(Number);
+        if (parts.length === 3) return parts[0] * 3600 + parts[1] * 60 + parts[2];
+        if (parts.length === 2) return parts[0] * 60 + parts[1];
+        return Number(parts[0]) || 0;
+      }
+
+      function formatDur(sec) {
+        sec = Math.max(0, Math.round(sec));
+        const m = Math.floor(sec / 60);
+        const s = sec % 60;
+        return m > 0 ? `${m}m ${String(s).padStart(2, "0")}s` : `${s}s`;
+      }
+
+      function extractYoutubeId(raw) {
+        const v = String(raw || "").trim();
+        if (!v) return "";
+        const patterns = [
+          /[?&]v=([A-Za-z0-9_-]{11})/,
+          /youtu\.be\/([A-Za-z0-9_-]{11})/,
+          /youtube\.com\/shorts\/([A-Za-z0-9_-]{11})/,
+          /youtube\.com\/embed\/([A-Za-z0-9_-]{11})/
+        ];
+        for (const re of patterns) {
+          const m = re.exec(v);
+          if (m) return m[1];
+        }
+        return v;
+      }
+
+      function isKept(val) {
+        const v = String(val ?? "yes").trim().toLowerCase();
+        return !["no", "false", "0", "n"].includes(v);
+      }
+
+      function parsePeopleList(str) {
+        return String(str || "")
+          .split(/[,;]+/)
+          .map(s => s.trim())
+          .filter(Boolean);
+      }
+
+      function personSortKey(name) {
+        const low = name.toLowerCase();
+        const coreIdx = CORE_PEOPLE_ORDER.findIndex(p => p.toLowerCase() === low);
+        if (coreIdx >= 0) return [0, coreIdx, low];
+        if (low.startsWith("aunt ")) return [1, 0, low];
+        if (low.startsWith("uncle ")) return [2, 0, low];
+        return [3, 0, low];
+      }
+
+      function collectKnownPeople() {
+        const seen = new Map();
+        for (const p of DEFAULT_PEOPLE) {
+          seen.set(p.toLowerCase(), p);
+        }
+        for (const r of rows) {
+          for (const p of parsePeopleList(r.people)) {
+            const low = p.toLowerCase();
+            if (!seen.has(low)) seen.set(low, p);
+          }
+        }
+        return [...seen.values()].sort((a, b) => {
+          const ka = personSortKey(a);
+          const kb = personSortKey(b);
+          if (ka[0] !== kb[0]) return ka[0] - kb[0];
+          if (ka[1] !== kb[1]) return ka[1] - kb[1];
+          return ka[2].localeCompare(kb[2]);
+        });
+      }
+
+      function saveLocal() {
+        clearTimeout(saveTimer);
+        saveStatus.textContent = "Saving...";
+        saveTimer = setTimeout(() => {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify({
+              hash: embedded.hash,
+              savedAt: new Date().toISOString(),
+              rows
+            }));
+            const t = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            saveStatus.textContent = `Saved locally ${t}`;
+          } catch (err) {
+            saveStatus.textContent = "Auto-save unavailable (export CSV to save)";
+          }
+        }, 250);
+      }
+
+      function normalizeRow(r) {
+        const out = {};
+        for (const c of COLS) out[c] = String(r[c] ?? "");
+        if (!out.keep.trim()) out.keep = "yes";
+        return out;
+      }
+
+      function loadInitial() {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          try {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+              rows = parsed.rows.map(normalizeRow);
+              if (parsed.hash && parsed.hash !== embedded.hash) {
+                newerBanner.hidden = false;
+              }
+              saveStatus.textContent = "Restored browser draft";
+              return;
+            }
+          } catch {}
+        }
+        rows = embedded.rows.map(normalizeRow);
+        saveStatus.textContent = "Loaded embedded CSV";
+      }
+
+      function parseCsvText(text) {
+        const out = [];
+        let row = [];
+        let cur = "";
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cur += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cur += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(cur);
+              cur = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(cur);
+              out.push(row);
+              row = [];
+              cur = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(cur);
+              out.push(row);
+              row = [];
+              cur = "";
+            } else {
+              cur += ch;
+            }
+          }
+        }
+        if (cur.length > 0 || row.length > 0) {
+          row.push(cur);
+          out.push(row);
+        }
+        if (out.length === 0) return [];
+        const headers = out[0].map(h => h.replace(/^\uFEFF/, "").trim());
+        const records = [];
+        for (let r = 1; r < out.length; r++) {
+          if (out[r].length === 1 && !out[r][0].trim()) continue;
+          const obj = {};
+          for (let c = 0; c < headers.length; c++) {
+            obj[headers[c]] = out[r][c] ?? "";
+          }
+          records.push(normalizeRow(obj));
+        }
+        return records;
+      }
+
+      function csvCell(v) {
+        const s = String(v ?? "");
+        if (/[",\r\n]/.test(s)) {
+          return '"' + s.replace(/"/g, '""') + '"';
+        }
+        return s;
+      }
+
+      function exportCsv() {
+        const lines = [COLS.join(",")];
+        for (const r of rows) {
+          lines.push(COLS.map(c => csvCell(r[c])).join(","));
+        }
+        const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = EXPORT_FILENAME;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        saveStatus.textContent = `Exported ${EXPORT_FILENAME}`;
+      }
+
+      function updateStats() {
+        const total = rows.length;
+        const kept = rows.filter(r => isKept(r.keep)).length;
+        const titled = rows.filter(r => r.segment_title.trim()).length;
+        const dated = rows.filter(r => r.estimated_year.trim()).length;
+        const yt = rows.filter(r => r.youtube_id.trim()).length;
+        statsBar.innerHTML =
+          `<span><strong>${total}</strong> scenes</span>` +
+          `<span><strong>${kept}</strong> kept</span>` +
+          `<span><strong>${titled}</strong>/${total} titled</span>` +
+          `<span><strong>${dated}</strong>/${total} dated</span>` +
+          `<span><strong>${yt}</strong>/${total} YouTube IDs</span>`;
+      }
+
+      function buildReelDropdown() {
+        const reelMap = new Map();
+        for (const r of rows) {
+          if (!reelMap.has(r.reel_file)) reelMap.set(r.reel_file, { total: 0, titled: 0 });
+          const st = reelMap.get(r.reel_file);
+          st.total++;
+          if (r.segment_title.trim()) st.titled++;
+        }
+        const prev = activeReel;
+        reelSelect.innerHTML = "";
+        const allOpt = document.createElement("option");
+        allOpt.value = "ALL";
+        allOpt.textContent = `All Reels (${rows.length} scenes)`;
+        reelSelect.appendChild(allOpt);
+        for (const [file, st] of reelMap.entries()) {
+          const opt = document.createElement("option");
+          opt.value = file;
+          opt.textContent = `${reelLabel(file)} (${st.titled}/${st.total} titled)`;
+          reelSelect.appendChild(opt);
+        }
+        reelSelect.value = reelMap.has(prev) ? prev : "ALL";
+        activeReel = reelSelect.value;
+      }
+
+      function rowMatches(r) {
+        if (activeReel !== "ALL" && r.reel_file !== activeReel) return false;
+        const kept = isKept(r.keep);
+        if (activeFilter === "keep" && !kept) return false;
+        if (activeFilter === "skipped" && kept) return false;
+        if (activeFilter === "needs-title" && (!kept || r.segment_title.trim())) return false;
+        if (activeFilter === "needs-year" && (!kept || r.estimated_year.trim())) return false;
+        if (searchQuery) {
+          const hay = [
+            r.reel_file,
+            reelLabel(r.reel_file),
+            r.segment_title,
+            r.estimated_year,
+            r.people,
+            r.start_time,
+            r.youtube_id
+          ].join(" ").toLowerCase();
+          if (!hay.includes(searchQuery)) return false;
+        }
+        return true;
+      }
+
+      function syncChipStates(container, peopleStr) {
+        const current = new Set(parsePeopleList(peopleStr).map(p => p.toLowerCase()));
+        container.querySelectorAll(".person-chip").forEach(btn => {
+          btn.classList.toggle("on", current.has(btn.dataset.person.toLowerCase()));
+        });
+      }
+
+      function render() {
+        updateStats();
+        buildReelDropdown();
+        const knownPeople = collectKnownPeople();
+        const groups = new Map();
+        const reelSceneNum = new Map();
+
+        rows.forEach((r, idx) => {
+          const sn = (reelSceneNum.get(r.reel_file) || 0) + 1;
+          reelSceneNum.set(r.reel_file, sn);
+          if (!rowMatches(r)) return;
+          if (!groups.has(r.reel_file)) groups.set(r.reel_file, []);
+          groups.get(r.reel_file).push({ row: r, idx, sceneNum: sn });
+        });
+
+        appEl.innerHTML = "";
+        if (groups.size === 0) {
+          const empty = document.createElement("div");
+          empty.className = "empty-state";
+          empty.textContent = "No scenes match your current filter.";
+          appEl.appendChild(empty);
+          return;
+        }
+
+        for (const [reelFile, items] of groups.entries()) {
+          const allReelIndices = [];
+          rows.forEach((r, i) => { if (r.reel_file === reelFile) allReelIndices.push(i); });
+          const firstRow = rows[allReelIndices[0]];
+          const lastRow = rows[allReelIndices[allReelIndices.length - 1]];
+
+          const section = document.createElement("section");
+          section.className = "reel-section";
+
+          const header = document.createElement("div");
+          header.className = "reel-header";
+
+          const titleGroup = document.createElement("div");
+          titleGroup.className = "reel-title-group";
+          const nameEl = document.createElement("div");
+          nameEl.className = "reel-name";
+          nameEl.textContent = reelLabel(reelFile);
+          const subEl = document.createElement("div");
+          subEl.className = "reel-sub";
+          subEl.textContent = `${reelFile} · ${allReelIndices.length} scene(s) · 00:00:00 → ${lastRow.end_time}`;
+          titleGroup.append(nameEl, subEl);
+
+          const tools = document.createElement("div");
+          tools.className = "reel-tools";
+
+          const ytInput = document.createElement("input");
+          ytInput.type = "text";
+          ytInput.placeholder = "YouTube URL or ID";
+          ytInput.value = firstRow.youtube_id;
+          ytInput.setAttribute("aria-label", `YouTube ID for ${reelLabel(reelFile)}`);
+
+          const ytApply = document.createElement("button");
+          ytApply.type = "button";
+          ytApply.className = "small";
+          ytApply.textContent = "Apply ID to reel";
+          ytApply.addEventListener("click", () => {
+            const cleanId = extractYoutubeId(ytInput.value);
+            ytInput.value = cleanId;
+            for (const i of allReelIndices) rows[i].youtube_id = cleanId;
+            saveLocal();
+            render();
+          });
+
+          const yrInput = document.createElement("input");
+          yrInput.type = "text";
+          yrInput.className = "yr-in";
+          yrInput.placeholder = "Reel year";
+          yrInput.setAttribute("aria-label", `Fill blank years for ${reelLabel(reelFile)}`);
+
+          const yrApply = document.createElement("button");
+          yrApply.type = "button";
+          yrApply.className = "small";
+          yrApply.textContent = "Fill blank years";
+          yrApply.addEventListener("click", () => {
+            const val = yrInput.value.trim();
+            if (!val) return;
+            for (const i of allReelIndices) {
+              if (!rows[i].estimated_year.trim()) rows[i].estimated_year = val;
+            }
+            saveLocal();
+            render();
+          });
+
+          tools.append(ytInput, ytApply, yrInput, yrApply);
+          header.append(titleGroup, tools);
+          section.appendChild(header);
+
+          for (const { row, idx, sceneNum } of items) {
+            const card = document.createElement("article");
+            card.className = "card" + (isKept(row.keep) ? "" : " skipped");
+            card.dataset.idx = String(idx);
+
+            const thumbWrap = document.createElement("div");
+            thumbWrap.className = "thumb-wrap";
+            const img = document.createElement("img");
+            img.src = thumbSrc(row.thumbnail_path);
+            img.alt = `${reelLabel(reelFile)} scene ${sceneNum} at ${row.start_time}`;
+            img.loading = "lazy";
+            img.decoding = "async";
+
+            const idxBadge = document.createElement("span");
+            idxBadge.className = "idx-overlay";
+            idxBadge.textContent = `#${sceneNum}`;
+
+            const tsBadge = document.createElement("span");
+            tsBadge.className = "ts-overlay";
+            tsBadge.textContent = `${row.start_time} → ${row.end_time}`;
+
+            const durBadge = document.createElement("span");
+            durBadge.className = "dur-overlay";
+            durBadge.textContent = formatDur(hmsToSec(row.end_time) - hmsToSec(row.start_time));
+
+            const openZoom = () => {
+              lbImg.src = thumbSrc(row.thumbnail_path);
+              lbCaption.textContent = `${reelLabel(reelFile)} · Scene #${sceneNum} · ${row.start_time} → ${row.end_time}` +
+                (row.segment_title.trim() ? ` — ${row.segment_title}` : "");
+              lightbox.showModal();
+            };
+
+            if (!PORTABLE_THUMBS_ONLY) {
+              const playBadge = document.createElement("button");
+              playBadge.type = "button";
+              playBadge.className = "play-chip";
+              playBadge.textContent = "▶ Play";
+              playBadge.title = "Play this clip right here";
+              playBadge.addEventListener("click", (e) => {
+                e.stopPropagation();
+                openPlayer(idx);
+              });
+              thumbWrap.append(img, idxBadge, playBadge, tsBadge, durBadge);
+              thumbWrap.addEventListener("click", () => openPlayer(idx));
+            } else {
+              thumbWrap.append(img, idxBadge, tsBadge, durBadge);
+              thumbWrap.addEventListener("click", openZoom);
+            }
+
+            const fields = document.createElement("div");
+            fields.className = "fields";
+
+            const topBar = document.createElement("div");
+            topBar.className = "fields-top";
+
+            const keepLabel = document.createElement("label");
+            keepLabel.className = "keep-label";
+            const keepChk = document.createElement("input");
+            keepChk.type = "checkbox";
+            keepChk.checked = isKept(row.keep);
+            const keepText = document.createElement("span");
+            keepText.textContent = keepChk.checked ? "Keep in archive" : "Skipped (keep=no)";
+            keepChk.addEventListener("change", () => {
+              row.keep = keepChk.checked ? "yes" : "no";
+              card.classList.toggle("skipped", !keepChk.checked);
+              keepText.textContent = keepChk.checked ? "Keep in archive" : "Skipped (keep=no)";
+              updateStats();
+              saveLocal();
+            });
+            keepLabel.append(keepChk, keepText);
+
+            const rowActions = document.createElement("div");
+            rowActions.className = "row-actions";
+            if (!PORTABLE_THUMBS_ONLY) {
+              const playBtn = document.createElement("button");
+              playBtn.type = "button";
+              playBtn.className = "small primary";
+              playBtn.textContent = "▶ Play clip";
+              playBtn.addEventListener("click", () => openPlayer(idx));
+              rowActions.appendChild(playBtn);
+            }
+            const zoomBtn = document.createElement("button");
+            zoomBtn.type = "button";
+            zoomBtn.className = "small";
+            zoomBtn.textContent = "Zoom thumb";
+            zoomBtn.addEventListener("click", openZoom);
+            rowActions.appendChild(zoomBtn);
+            if (idx > 0 && rows[idx - 1].reel_file === row.reel_file) {
+              const copyPrevBtn = document.createElement("button");
+              copyPrevBtn.type = "button";
+              copyPrevBtn.className = "small";
+              copyPrevBtn.title = "Copy estimated year and people from the scene directly above";
+              copyPrevBtn.textContent = "Copy prev ↑";
+              copyPrevBtn.addEventListener("click", () => {
+                const prev = rows[idx - 1];
+                row.estimated_year = prev.estimated_year;
+                row.people = prev.people;
+                yearIn.value = row.estimated_year;
+                peopleIn.value = row.people;
+                if (chipBar) syncChipStates(chipBar, row.people);
+                updateStats();
+                saveLocal();
+              });
+              rowActions.appendChild(copyPrevBtn);
+            }
+            topBar.append(keepLabel, rowActions);
+
+            const fieldGrid = document.createElement("div");
+            fieldGrid.className = "field-grid";
+
+            const titleField = document.createElement("div");
+            titleField.className = "field";
+            const titleLbl = document.createElement("label");
+            titleLbl.textContent = "Segment Title";
+            const titleIn = document.createElement("input");
+            titleIn.type = "text";
+            titleIn.className = "title-input";
+            titleIn.placeholder = "e.g., Kids playing in snowy backyard (Enter = next scene)";
+            titleIn.value = row.segment_title;
+            titleIn.addEventListener("input", () => {
+              row.segment_title = titleIn.value;
+              updateStats();
+              saveLocal();
+            });
+            titleIn.addEventListener("keydown", (e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                const allTitleInputs = [...appEl.querySelectorAll(".title-input")];
+                const pos = allTitleInputs.indexOf(titleIn);
+                if (pos >= 0 && pos + 1 < allTitleInputs.length) {
+                  allTitleInputs[pos + 1].focus();
+                  allTitleInputs[pos + 1].scrollIntoView({ behavior: "smooth", block: "center" });
+                }
+              }
+            });
+            titleField.append(titleLbl, titleIn);
+
+            const yearField = document.createElement("div");
+            yearField.className = "field";
+            const yearLbl = document.createElement("label");
+            yearLbl.textContent = "Estimated Year";
+            const yearIn = document.createElement("input");
+            yearIn.type = "text";
+            yearIn.placeholder = "e.g., c. 1968";
+            yearIn.value = row.estimated_year;
+            yearIn.addEventListener("input", () => {
+              row.estimated_year = yearIn.value;
+              updateStats();
+              saveLocal();
+            });
+            yearField.append(yearLbl, yearIn);
+
+            fieldGrid.append(titleField, yearField);
+
+            const peopleRow = document.createElement("div");
+            peopleRow.className = "people-row";
+
+            const peopleField = document.createElement("div");
+            peopleField.className = "field";
+            const peopleLbl = document.createElement("label");
+            peopleLbl.textContent = "People (comma-separated)";
+            const peopleIn = document.createElement("input");
+            peopleIn.type = "text";
+            peopleIn.placeholder = "e.g., Mom, Dad, Greg";
+            peopleIn.value = row.people;
+            peopleField.append(peopleLbl, peopleIn);
+
+            const ytField = document.createElement("div");
+            ytField.className = "field";
+            const ytLbl = document.createElement("label");
+            ytLbl.textContent = "YouTube ID";
+            const rowYtIn = document.createElement("input");
+            rowYtIn.type = "text";
+            rowYtIn.placeholder = "11-char ID";
+            rowYtIn.value = row.youtube_id;
+            rowYtIn.addEventListener("change", () => {
+              row.youtube_id = extractYoutubeId(rowYtIn.value);
+              rowYtIn.value = row.youtube_id;
+              updateStats();
+              saveLocal();
+            });
+            ytField.append(ytLbl, rowYtIn);
+
+            peopleRow.append(peopleField, ytField);
+
+            let chipBar = null;
+            if (knownPeople.length > 0) {
+              chipBar = document.createElement("div");
+              chipBar.className = "chip-bar";
+              for (const personName of knownPeople) {
+                const chip = document.createElement("button");
+                chip.type = "button";
+                chip.className = "person-chip";
+                chip.dataset.person = personName;
+                chip.textContent = personName;
+                chip.addEventListener("click", () => {
+                  const list = parsePeopleList(row.people);
+                  const low = personName.toLowerCase();
+                  const existingIdx = list.findIndex(p => p.toLowerCase() === low);
+                  if (existingIdx >= 0) {
+                    list.splice(existingIdx, 1);
+                  } else {
+                    list.push(personName);
+                  }
+                  row.people = list.join(", ");
+                  peopleIn.value = row.people;
+                  syncChipStates(chipBar, row.people);
+                  saveLocal();
+                });
+                chipBar.appendChild(chip);
+              }
+              syncChipStates(chipBar, row.people);
+            }
+
+            peopleIn.addEventListener("input", () => {
+              row.people = peopleIn.value;
+              if (chipBar) syncChipStates(chipBar, row.people);
+              saveLocal();
+            });
+
+            fields.append(topBar, fieldGrid, peopleRow);
+            if (chipBar) fields.appendChild(chipBar);
+            if (PORTABLE_THUMBS_ONLY) {
+              const pHint = document.createElement("div");
+              pHint.className = "hint";
+              pHint.textContent = "Click any thumbnail to zoom · Videos stay on Greg's PC (export CSV when done).";
+              fields.appendChild(pHint);
+            }
+
+            card.append(thumbWrap, fields);
+            section.appendChild(card);
+          }
+
+          appEl.appendChild(section);
+        }
+      }
+
+      // Wire top controls
+      reelSelect.addEventListener("change", () => {
+        activeReel = reelSelect.value;
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      searchInput.addEventListener("input", () => {
+        searchQuery = searchInput.value.trim().toLowerCase();
+        render();
+      });
+
+      document.querySelectorAll(".pill-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".pill-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          activeFilter = btn.dataset.filter;
+          render();
+        });
+      });
+
+      document.getElementById("export-btn").addEventListener("click", exportCsv);
+
+      document.getElementById("reset-btn").addEventListener("click", () => {
+        if (!confirm("Discard your browser-saved edits and reload the embedded master_timeline.csv?")) return;
+        localStorage.removeItem(STORAGE_KEY);
+        rows = embedded.rows.map(normalizeRow);
+        newerBanner.hidden = true;
+        saveStatus.textContent = "Reset to embedded CSV";
+        render();
+      });
+
+      document.getElementById("csv-file-input").addEventListener("change", async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const text = await file.text();
+        const parsed = parseCsvText(text);
+        if (parsed.length === 0) {
+          alert("Could not read any rows from that CSV file.");
+          e.target.value = "";
+          return;
+        }
+        rows = parsed;
+        newerBanner.hidden = true;
+        saveLocal();
+        saveStatus.textContent = `Loaded ${file.name}`;
+        render();
+        e.target.value = "";
+      });
+
+      document.getElementById("keep-draft-btn").addEventListener("click", () => {
+        newerBanner.hidden = true;
+      });
+
+      document.getElementById("load-embedded-btn").addEventListener("click", () => {
+        rows = embedded.rows.map(normalizeRow);
+        newerBanner.hidden = true;
+        saveLocal();
+        saveStatus.textContent = "Loaded newer embedded CSV";
+        render();
+      });
+
+      document.getElementById("lb-close").addEventListener("click", () => lightbox.close());
+      lightbox.addEventListener("click", (e) => {
+        if (e.target === lightbox) lightbox.close();
+      });
+
+      // Built-in clip player controls
+      plVideo.addEventListener("timeupdate", () => {
+        if (plAutoPause.checked && activePlayerEndSec > activePlayerStartSec && plVideo.currentTime >= activePlayerEndSec) {
+          plVideo.pause();
+        }
+      });
+      plVideo.addEventListener("error", () => {
+        if (plQuality.value === "960p" && activePlayerIdx >= 0) {
+          plQuality.value = "1440p";
+          openPlayer(activePlayerIdx);
+        }
+      });
+      plQuality.addEventListener("change", () => {
+        if (activePlayerIdx >= 0) openPlayer(activePlayerIdx);
+      });
+      document.getElementById("pl-replay").addEventListener("click", () => {
+        plVideo.currentTime = activePlayerStartSec;
+        plVideo.play().catch(() => {});
+      });
+      document.getElementById("pl-prev").addEventListener("click", () => {
+        if (activePlayerIdx > 0) openPlayer(activePlayerIdx - 1);
+      });
+      document.getElementById("pl-next").addEventListener("click", () => {
+        if (activePlayerIdx >= 0 && activePlayerIdx + 1 < rows.length) openPlayer(activePlayerIdx + 1);
+      });
+      function syncPlayerField(field, val) {
+        if (activePlayerIdx < 0) return;
+        rows[activePlayerIdx][field] = val;
+        const card = appEl.querySelector(`.card[data-idx="${activePlayerIdx}"]`);
+        if (card) {
+          if (field === "segment_title") {
+            const el = card.querySelector(".title-input");
+            if (el) el.value = val;
+          } else if (field === "estimated_year") {
+            const el = card.querySelector('.field-grid .field:nth-child(2) input');
+            if (el) el.value = val;
+          } else if (field === "people") {
+            const el = card.querySelector('.people-row .field:nth-child(1) input');
+            if (el) el.value = val;
+            const cb = card.querySelector(".chip-bar");
+            if (cb) syncChipStates(cb, val);
+          }
+        }
+        updateStats();
+        saveLocal();
+      }
+      plSegTitle.addEventListener("input", () => syncPlayerField("segment_title", plSegTitle.value));
+      plYear.addEventListener("input", () => syncPlayerField("estimated_year", plYear.value));
+      plPeople.addEventListener("input", () => syncPlayerField("people", plPeople.value));
+      function closePlayer() {
+        plVideo.pause();
+        playerDialog.close();
+      }
+      document.getElementById("pl-close").addEventListener("click", closePlayer);
+      playerDialog.addEventListener("cancel", () => plVideo.pause());
+      playerDialog.addEventListener("click", (e) => {
+        if (e.target === playerDialog) closePlayer();
+      });
+
+      loadInitial();
+      render();
+    })();
+  </script>
+</body>
+</html>

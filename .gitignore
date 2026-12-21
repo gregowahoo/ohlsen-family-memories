@@ -1,0 +1,24 @@
+# Source videos & large archives (NEVER commit!)
+*.mp4
+*.mov
+*.mkv
+*.avi
+*.zip
+1440p/
+1440p_yt/
+
+# Duplicate / temporary staging folders
+share_for_mary/
+/thumbnails/
+timeline/stats/
+timeline/reel01_*
+timeline/*.backup_*.csv
+timeline/face_detections_cache.json
+timeline/face_match_report.json
+
+# Python / OS noise
+__pycache__/
+*.py[cod]
+*.tmp
+.DS_Store
+Thumbs.db
