@@ -1346,7 +1346,8 @@
             loader.append(spin, msg, sub);
 
             const iframe = document.createElement("iframe");
-            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&rel=0&autoplay=1`;
+            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&end=${it.end_sec}&rel=0&autoplay=1&enablejsapi=1`;
+            iframe.id = "yt-embed-frame";
             iframe.title = it.segment_title || it.reel_label;
             iframe.referrerPolicy = "strict-origin-when-cross-origin";
             iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
@@ -1360,6 +1361,7 @@
             setTimeout(hideLoader, 6000);
 
             mPlayerArea.append(iframe, loader);
+            attachSegmentStopper(iframe, it.start_sec, it.end_sec);
           } else {
             const box = document.createElement("div");
             box.className = "pending-box";
@@ -1396,7 +1398,62 @@
         if (!modal.open) modal.showModal();
       }
 
+      let ytPlayer = null;
+      let ytStopTimer = null;
+
+      function clearSegmentStopper() {
+        if (ytStopTimer) { clearInterval(ytStopTimer); ytStopTimer = null; }
+        if (ytPlayer && typeof ytPlayer.destroy === "function") {
+          try { ytPlayer.destroy(); } catch {}
+        }
+        ytPlayer = null;
+      }
+
+      function attachSegmentStopper(iframeEl, startSec, endSec) {
+        clearSegmentStopper();
+        if (!endSec || endSec <= startSec) return;
+        const initPlayer = () => {
+          if (!document.body.contains(iframeEl) || !window.YT || !window.YT.Player) return;
+          ytPlayer = new window.YT.Player(iframeEl, {
+            events: {
+              onStateChange: (ev) => {
+                if (ev.data === window.YT.PlayerState.PLAYING) {
+                  if (ytStopTimer) clearInterval(ytStopTimer);
+                  ytStopTimer = setInterval(() => {
+                    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+                    if (ytPlayer.getCurrentTime() >= endSec) {
+                      ytPlayer.pauseVideo();
+                      clearInterval(ytStopTimer);
+                      ytStopTimer = null;
+                    }
+                  }, 250);
+                } else if (ytStopTimer) {
+                  clearInterval(ytStopTimer);
+                  ytStopTimer = null;
+                }
+              }
+            }
+          });
+        };
+        if (window.YT && window.YT.Player) {
+          initPlayer();
+        } else {
+          if (!document.getElementById("yt-iframe-api")) {
+            const tag = document.createElement("script");
+            tag.id = "yt-iframe-api";
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+          }
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === "function") prevReady();
+            initPlayer();
+          };
+        }
+      }
+
       function closeModal() {
+        clearSegmentStopper();
         mPlayerArea.innerHTML = ""; // stops YouTube playback cleanly
         activeItemId = null;
         modal.close();
