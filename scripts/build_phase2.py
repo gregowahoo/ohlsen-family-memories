@@ -917,7 +917,6 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
           <option value="oldest">Oldest First (Chronological)</option>
           <option value="newest">Newest First</option>
           <option value="favorites">Most Favorited ★</option>
-          <option value="reel">By Reel (01 → 22)</option>
         </select>
         <button type="button" id="match-mode-btn" title="Switch between matching ALL selected people together or ANY of them">Match: ALL</button>
         <button type="button" id="clear-filters-btn">Clear</button>
