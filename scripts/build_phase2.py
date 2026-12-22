@@ -1368,9 +1368,12 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
           btn.className = "person-chip" + (selectedPeople.has(p.low) ? " active" : "");
           btn.innerHTML = `${escapeHtml(p.name)} <span class="count-tag">${p.count}</span>`;
           btn.addEventListener("click", (e) => {
-            // Mutually exclusive with Topics row
-            selectedTopics.clear();
-            document.querySelectorAll("#topic-strip button").forEach(b => b.classList.remove("active"));
+            // Only Favorites is mutually exclusive with People
+            if (selectedTopics.has("favorites")) {
+              selectedTopics.delete("favorites");
+              const favBtn = document.querySelector('#topic-strip [data-topic="favorites"]');
+              if (favBtn) favBtn.classList.remove("active");
+            }
             if (e.shiftKey) {
               if (selectedPeople.has(p.low)) selectedPeople.delete(p.low);
               else selectedPeople.add(p.low);
@@ -1410,9 +1413,12 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
           btn.className = "person-chip" + (selectedPeriods.has(dec) ? " active" : "");
           btn.innerHTML = `${escapeHtml(dec)} <span class="count-tag">${cnt}</span>`;
           btn.addEventListener("click", (e) => {
-            // Mutually exclusive with Topics row
-            selectedTopics.clear();
-            document.querySelectorAll("#topic-strip button").forEach(b => b.classList.remove("active"));
+            // Only Favorites is mutually exclusive with People
+            if (selectedTopics.has("favorites")) {
+              selectedTopics.delete("favorites");
+              const favBtn = document.querySelector('#topic-strip [data-topic="favorites"]');
+              if (favBtn) favBtn.classList.remove("active");
+            }
             if (e.shiftKey) {
               if (selectedPeriods.has(dec)) selectedPeriods.delete(dec);
               else selectedPeriods.add(dec);
@@ -1781,9 +1787,8 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       });
       document.querySelectorAll("#topic-strip button").forEach(btn => {
         btn.addEventListener("click", (e) => {
-          // Mutually exclusive with People row
-          selectedPeople.clear();
           const t = btn.dataset.topic;
+          if (t === "favorites") selectedPeople.clear();
           if (e.shiftKey) {
             if (selectedTopics.has(t)) {
               selectedTopics.delete(t);
