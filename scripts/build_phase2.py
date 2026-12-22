@@ -1276,6 +1276,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             }
             syncStatus.textContent = "Connected to Family Sheet ✓";
             syncStatus.classList.add("live");
+            renderPeopleChips();
             render();
           } else {
             throw new Error((data && data.error) || "Invalid sheet response");
