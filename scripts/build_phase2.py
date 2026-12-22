@@ -941,8 +941,14 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         <button type="button" id="toggle-people-btn" style="font-size:0.75rem;">Show all</button>
       </div>
 
+      <div class="filter-row">
+        <span class="strip-label">Period</span>
+        <div class="chip-strip" id="period-strip"></div>
+      </div>
+
       <div class="meta-bar" aria-live="polite">
         <span id="results-count">Loading memories...</span>
+        <span style="font-size:0.76rem;opacity:0.88;">Tip: Click a filter to view just that one · Hold <b>Shift + Click</b> to combine multiple</span>
         <span id="active-filter-hint"></span>
       </div>
     </div>
@@ -1037,6 +1043,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       let items = embedded.map(normalizeItem);
       let selectedPeople = new Set();
       let selectedTopics = new Set();
+      let selectedPeriods = new Set();
       let matchMode = "ALL"; // ALL or ANY
       let sortMode = "oldest";
       let searchQuery = "";
@@ -1049,6 +1056,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const resultsCount = document.getElementById("results-count");
       const activeHint = document.getElementById("active-filter-hint");
       const peopleStrip = document.getElementById("people-strip");
+      const periodStrip = document.getElementById("period-strip");
       const searchInput = document.getElementById("search-input");
       const sortSelect = document.getElementById("sort-select");
       const matchModeBtn = document.getElementById("match-mode-btn");
@@ -1300,6 +1308,10 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         for (const t of selectedTopics) {
           if (!matchesTopic(item, t)) return false;
         }
+        if (selectedPeriods.size > 0) {
+          const dec = decadeOf(item.estimated_year);
+          if (!selectedPeriods.has(dec)) return false;
+        }
         if (searchQuery) {
           const hay = [
             item.segment_title,
@@ -1355,12 +1367,50 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
           btn.type = "button";
           btn.className = "person-chip" + (selectedPeople.has(p.low) ? " active" : "");
           btn.innerHTML = `${escapeHtml(p.name)} <span class="count-tag">${p.count}</span>`;
-          btn.addEventListener("click", () => {
-            if (selectedPeople.has(p.low)) selectedPeople.delete(p.low);
-            else selectedPeople.add(p.low);
+          btn.addEventListener("click", (e) => {
+            if (e.shiftKey) {
+              if (selectedPeople.has(p.low)) selectedPeople.delete(p.low);
+              else selectedPeople.add(p.low);
+            } else {
+              const wasOnly = selectedPeople.size === 1 && selectedPeople.has(p.low);
+              selectedPeople.clear();
+              if (!wasOnly) selectedPeople.add(p.low);
+            }
             render();
           });
           peopleStrip.appendChild(btn);
+        }
+      }
+
+      function renderPeriodChips() {
+        const counts = new Map();
+        for (const it of items) {
+          const dec = decadeOf(it.estimated_year);
+          counts.set(dec, (counts.get(dec) || 0) + 1);
+        }
+        const periods = [...counts.entries()].sort((a, b) => {
+          if (a[0] === "Undated") return 1;
+          if (b[0] === "Undated") return -1;
+          return a[0].localeCompare(b[0]);
+        });
+        periodStrip.innerHTML = "";
+        for (const [dec, cnt] of periods) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "person-chip" + (selectedPeriods.has(dec) ? " active" : "");
+          btn.innerHTML = `${escapeHtml(dec)} <span class="count-tag">${cnt}</span>`;
+          btn.addEventListener("click", (e) => {
+            if (e.shiftKey) {
+              if (selectedPeriods.has(dec)) selectedPeriods.delete(dec);
+              else selectedPeriods.add(dec);
+            } else {
+              const wasOnly = selectedPeriods.size === 1 && selectedPeriods.has(dec);
+              selectedPeriods.clear();
+              if (!wasOnly) selectedPeriods.add(dec);
+            }
+            render();
+          });
+          periodStrip.appendChild(btn);
         }
       }
 
@@ -1531,6 +1581,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
 
       function render() {
         renderPeopleChips();
+        renderPeriodChips();
         const filtered = sortItems(items.filter(itemMatches));
         visibleIds = filtered.map(x => x.id);
 
@@ -1709,20 +1760,31 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       document.getElementById("clear-filters-btn").addEventListener("click", () => {
         selectedPeople.clear();
         selectedTopics.clear();
+        selectedPeriods.clear();
         searchQuery = "";
         searchInput.value = "";
         document.querySelectorAll("#topic-strip button").forEach(b => b.classList.remove("active"));
         render();
       });
       document.querySelectorAll("#topic-strip button").forEach(btn => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", (e) => {
           const t = btn.dataset.topic;
-          if (selectedTopics.has(t)) {
-            selectedTopics.delete(t);
-            btn.classList.remove("active");
+          if (e.shiftKey) {
+            if (selectedTopics.has(t)) {
+              selectedTopics.delete(t);
+              btn.classList.remove("active");
+            } else {
+              selectedTopics.add(t);
+              btn.classList.add("active");
+            }
           } else {
-            selectedTopics.add(t);
-            btn.classList.add("active");
+            const wasOnly = selectedTopics.size === 1 && selectedTopics.has(t);
+            selectedTopics.clear();
+            document.querySelectorAll("#topic-strip button").forEach(b => b.classList.remove("active"));
+            if (!wasOnly) {
+              selectedTopics.add(t);
+              btn.classList.add("active");
+            }
           }
           render();
         });
