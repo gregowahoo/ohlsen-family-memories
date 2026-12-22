@@ -1,8 +1,6 @@
-// Ohlsen Family Memories — Optional Google Sheet Sync Configuration
-// Paste your deployed Google Apps Script Web App URL (ends in /exec) below.
-// Leave apiUrl blank ("") to run purely offline / local-browser preview mode.
+// Ohlsen Family Memories — Google Sheet Sync Configuration
 window.OFM_CONFIG = {
-  apiUrl: "",
+  apiUrl: "https://script.google.com/macros/s/AKfycbwbE2kwQGN4GrXH2lB6mfGQ1u9nYQk-zDWOuOQZeVUbE4f8fxAPGX_2_UoJ0pkyCzv-/exec",
   requiresPasscode: false,
   siteTitle: "Ohlsen Family Memories"
 };
