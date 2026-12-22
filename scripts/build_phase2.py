@@ -1694,7 +1694,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             loader.append(spin, msg, sub);
 
             const iframe = document.createElement("iframe");
-            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&rel=0&autoplay=1`;
+            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&rel=0&autoplay=0`;
             iframe.title = it.segment_title || it.reel_label;
             iframe.referrerPolicy = "strict-origin-when-cross-origin";
             iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
