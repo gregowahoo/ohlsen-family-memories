@@ -1112,7 +1112,8 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       }
 
       function itemKey(reelFile, startTime) {
-        return `${reelFile}::${startTime}`;
+        const t = String(startTime || "").trim().replace(/^(\d):/, "0$1:");
+        return `${reelFile}::${t}`;
       }
 
       function normalizeItem(r) {
