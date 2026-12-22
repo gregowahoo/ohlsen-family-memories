@@ -913,6 +913,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
     <div class="wrap">
       <div class="filter-row" style="margin-bottom: 12px;">
         <button type="button" id="toggle-filters-btn" title="Show or hide the filter rows" style="background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; color: #e0f2fe; font-weight: 700;">▲ Hide Filters</button>
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none;"><input type="checkbox" id="auto-collapse-chk" style="cursor: pointer; accent-color: #38bdf8;"> Auto-collapse</label>
         <select id="sort-select" aria-label="Sort order">
           <option value="oldest">Oldest First (Chronological)</option>
           <option value="newest">Newest First</option>
@@ -1063,6 +1064,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const matchModeBtn = document.getElementById("match-mode-btn");
       const toggleFiltersBtn = document.getElementById("toggle-filters-btn");
       const allFiltersArea = document.getElementById("all-filters-area");
+      const autoCollapseChk = document.getElementById("auto-collapse-chk");
       function collapseFiltersArea() {
         allFiltersArea.style.display = "none";
         toggleFiltersBtn.textContent = "▼ Show Filters";
@@ -1388,7 +1390,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
               selectedPeople.clear();
               if (!wasOnly) selectedPeople.add(p.low);
             }
-            if (!e.shiftKey) collapseFiltersArea();
+            if (!e.shiftKey && autoCollapseChk && autoCollapseChk.checked) collapseFiltersArea();
             render();
           });
           peopleStrip.appendChild(btn);
@@ -1813,7 +1815,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
               btn.classList.add("active");
             }
           }
-          if (!e.shiftKey) collapseFiltersArea();
+          if (!e.shiftKey && autoCollapseChk && autoCollapseChk.checked) collapseFiltersArea();
           render();
         });
       });
