@@ -911,8 +911,8 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
 
   <section class="filters-panel">
     <div class="wrap">
-      <div class="filter-row">
-        <input type="search" id="search-input" class="search-box" placeholder="Search memories, people, pets (e.g., white cat, bunny), years..." aria-label="Search memories">
+      <div class="filter-row" style="margin-bottom: 12px;">
+        <button type="button" id="toggle-filters-btn" title="Show or hide the filter rows" style="background: rgba(56, 189, 248, 0.16); border-color: #38bdf8; color: #e0f2fe; font-weight: 700;">▲ Hide Filters</button>
         <select id="sort-select" aria-label="Sort order">
           <option value="oldest">Oldest First (Chronological)</option>
           <option value="newest">Newest First</option>
@@ -921,7 +921,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         </select>
         <button type="button" id="match-mode-btn" title="Switch between matching ALL selected people together or ANY of them">Match: ALL</button>
         <button type="button" id="clear-filters-btn">Clear</button>
-        <button type="button" id="toggle-filters-btn" title="Show or hide the filter rows">▲ Hide Filters</button>
+        <input type="search" id="search-input" class="search-box" placeholder="Search memories, people, pets (e.g., white cat, bunny), years..." aria-label="Search memories">
       </div>
 
       <div id="all-filters-area">
@@ -1064,6 +1064,10 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const matchModeBtn = document.getElementById("match-mode-btn");
       const toggleFiltersBtn = document.getElementById("toggle-filters-btn");
       const allFiltersArea = document.getElementById("all-filters-area");
+      function collapseFiltersArea() {
+        allFiltersArea.style.display = "none";
+        toggleFiltersBtn.textContent = "▼ Show Filters";
+      }
 
       const modal = document.getElementById("clip-modal");
       const mTitle = document.getElementById("m-title");
@@ -1385,6 +1389,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
               selectedPeople.clear();
               if (!wasOnly) selectedPeople.add(p.low);
             }
+            if (!e.shiftKey) collapseFiltersArea();
             render();
           });
           peopleStrip.appendChild(btn);
@@ -1809,6 +1814,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
               btn.classList.add("active");
             }
           }
+          if (!e.shiftKey) collapseFiltersArea();
           render();
         });
       });
