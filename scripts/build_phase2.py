@@ -1706,7 +1706,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         activeItemId = it.id;
 
         mTitle.textContent = it.segment_title.trim() || `${it.reel_label} (${it.start_time})`;
-        mSub.textContent = `${it.reel_label} · ${it.start_time} → ${it.end_time} (${formatDur(it.end_sec - it.start_sec)})`;
+        mSub.textContent = `${it.reel_label} · ${it.start_time} → ${it.end_time} (${formatDur(it.end_sec - it.start_sec)}) · Part of a full reel — playback continues into the next clip`;
         updateModalStar(it);
 
         mPlayerArea.innerHTML = "";
