@@ -1382,6 +1382,13 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         }
       }
 
+      function decadeOf(yearStr) {
+        const m = /\b(19\d{2}|20\d{2})\b/.exec(String(yearStr || ""));
+        if (!m) return "Undated";
+        const dec = Math.floor(Number(m[1]) / 10) * 10;
+        return `${dec}s`;
+      }
+
       function renderPeriodChips() {
         const counts = new Map();
         for (const it of items) {
