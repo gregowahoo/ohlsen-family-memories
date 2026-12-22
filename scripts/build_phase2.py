@@ -843,6 +843,21 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       gap: 10px;
     }
     @media (max-width: 640px) {
+      body { overflow-x: hidden; }
+      header { padding: 14px 12px 10px; }
+      header h1 { font-size: 1.35rem; }
+      .header-inner { flex-direction: column; align-items: flex-start; gap: 8px; }
+      .filters { padding: 10px 12px; }
+      .filter-row { flex-wrap: wrap; gap: 6px; }
+      .filter-row input[type="search"],
+      .filter-row select { width: 100%; min-width: 0; flex: 1 1 100%; }
+      .stats-row { flex-direction: column; align-items: flex-start; gap: 4px; }
+      main { padding: 12px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(155px, 1fr)); gap: 10px; }
+      .modal { padding: 6px; }
+      .modal-box { width: 100%; max-width: 100%; max-height: 95vh; padding: 12px; border-radius: 10px; }
+      .modal-head { flex-wrap: wrap; gap: 8px; }
+      .modal-actions { flex-wrap: wrap; gap: 6px; }
       .edit-grid { grid-template-columns: 1fr; }
     }
     .field label {
