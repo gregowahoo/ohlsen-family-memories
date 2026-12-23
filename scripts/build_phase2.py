@@ -823,12 +823,12 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
     }
     #clip-modal {
       width: 96vw;
-      max-width: 1440px;
-      max-height: 92vh;
+      max-width: 1680px;
+      max-height: 94vh;
     }
     .modal-body {
       display: grid;
-      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 440px);
+      grid-template-columns: minmax(0, 2.2fr) minmax(320px, 400px);
       align-items: start;
       overflow-y: auto;
     }
@@ -1017,7 +1017,6 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             <button type="button" class="rect" id="m-prev">← Prev</button>
             <button type="button" class="rect" id="m-next">Next →</button>
           </div>
-          <button type="button" class="rect" id="m-toggle-edit">Edit / Help Identify</button>
         </div>
       </div>
 
@@ -1118,7 +1117,6 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const mYtLink = document.getElementById("m-yt-link");
       const mPlayerArea = document.getElementById("m-player-area");
       const mStarBtn = document.getElementById("m-star-btn");
-      const mToggleEdit = document.getElementById("m-toggle-edit");
       const mEditForm = document.getElementById("m-edit-form");
       const mInTitle = document.getElementById("m-in-title");
       const mInYear = document.getElementById("m-in-year");
@@ -1998,9 +1996,6 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       mStarBtn.addEventListener("click", () => {
         const it = items.find(x => x.id === activeItemId);
         if (it) toggleFavorite(it);
-      });
-      mToggleEdit.addEventListener("click", () => {
-        mEditForm.hidden = !mEditForm.hidden;
       });
       mInPeople.addEventListener("input", () => renderModalChips(mInPeople.value));
 
