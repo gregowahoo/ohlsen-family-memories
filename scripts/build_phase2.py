@@ -821,6 +821,28 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       border-radius: 8px;
       border: 1px solid #444;
     }
+    #clip-modal {
+      width: 96vw;
+      max-width: 1180px;
+      max-height: 92vh;
+    }
+    .modal-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      align-items: start;
+      overflow-y: auto;
+    }
+    .modal-body:has(.edit-form[hidden]) {
+      grid-template-columns: 1fr;
+    }
+    .modal-left {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+    @media (max-width: 820px) {
+      .modal-body { grid-template-columns: 1fr; }
+    }
     .modal-bar {
       display: flex;
       flex-wrap: wrap;
@@ -985,18 +1007,21 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       </div>
     </div>
 
-    <div class="player-area" id="m-player-area"></div>
+    <div class="modal-body">
+      <div class="modal-left">
+        <div class="player-area" id="m-player-area"></div>
 
-    <div class="modal-bar">
-      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-        <button type="button" id="m-star-btn">☆ Favorite</button>
-        <button type="button" class="rect" id="m-prev">← Prev</button>
-        <button type="button" class="rect" id="m-next">Next →</button>
+        <div class="modal-bar">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" id="m-star-btn">☆ Favorite</button>
+            <button type="button" class="rect" id="m-prev">← Prev</button>
+            <button type="button" class="rect" id="m-next">Next →</button>
+          </div>
+          <button type="button" class="rect" id="m-toggle-edit">Edit / Help Identify</button>
+        </div>
       </div>
-      <button type="button" class="rect" id="m-toggle-edit">Edit / Help Identify</button>
-    </div>
 
-    <form class="edit-form" id="m-edit-form" hidden>
+      <form class="edit-form" id="m-edit-form" hidden>
       <div class="edit-grid">
         <div class="field">
           <label for="m-in-title">Title / What's Happening</label>
@@ -1031,7 +1056,8 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none;"><input type="checkbox" id="m-auto-save-chk" style="cursor: pointer; accent-color: #38bdf8;"> Auto-save</label>
         <button type="submit" class="primary" id="m-save-btn">Save Changes</button>
       </div>
-    </form>
+      </form>
+    </div>
   </dialog>
 
   <script src="config.js"></script>
