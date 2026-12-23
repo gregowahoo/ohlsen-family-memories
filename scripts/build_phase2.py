@@ -1582,7 +1582,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         playPill.className = "play-pill";
         playPill.textContent = `▶ ${formatDur(it.end_sec - it.start_sec)}`;
         thumbBox.appendChild(playPill);
-        thumbBox.addEventListener("click", () => openModal(it.id, false));
+        thumbBox.addEventListener("click", () => openModal(it.id, true));
 
         const body = document.createElement("div");
         body.className = "card-body";
@@ -1590,7 +1590,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         const title = document.createElement("div");
         title.className = "card-title";
         title.textContent = it.segment_title.trim() || `${it.reel_label} (${it.start_time})`;
-        title.addEventListener("click", () => openModal(it.id, false));
+        title.addEventListener("click", () => openModal(it.id, true));
         body.appendChild(title);
 
         const ppl = parsePeopleList(it.people);
