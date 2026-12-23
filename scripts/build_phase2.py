@@ -1732,7 +1732,8 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             loader.append(spin, msg, sub);
 
             const iframe = document.createElement("iframe");
-            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&rel=0&autoplay=1`;
+            iframe.src = `https://www.youtube-nocookie.com/embed/${it.youtube_id}?start=${it.start_sec}&rel=0&autoplay=1&enablejsapi=1`;
+            iframe.id = "yt-embed-frame";
             iframe.title = it.segment_title || it.reel_label;
             iframe.referrerPolicy = "strict-origin-when-cross-origin";
             iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
@@ -1746,6 +1747,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             setTimeout(hideLoader, 6000);
 
             mPlayerArea.append(iframe, loader);
+            attachSceneTracker(iframe, it.reel_file);
           } else {
             const box = document.createElement("div");
             box.className = "pending-box";
@@ -1782,7 +1784,82 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         if (!modal.open) modal.showModal();
       }
 
+      let ytPlayer = null;
+      let ytTrackTimer = null;
+
+      function clearSceneTracker() {
+        if (ytTrackTimer) { clearInterval(ytTrackTimer); ytTrackTimer = null; }
+        if (ytPlayer && typeof ytPlayer.destroy === "function") {
+          try { ytPlayer.destroy(); } catch {}
+        }
+        ytPlayer = null;
+      }
+
+      function syncModalMetadata(seg) {
+        activeItemId = seg.id;
+        mTitle.textContent = seg.segment_title || "(Untitled memory)";
+        mSub.textContent = `${seg.reel_label} · ${seg.start_time} → ${seg.end_time} (${formatDur(seg.end_sec - seg.start_sec)}) · Part of a full reel — playback continues into the next clip`;
+        if (seg.youtube_id) {
+          mYtLink.href = `https://www.youtube.com/watch?v=${seg.youtube_id}&t=${seg.start_sec}s`;
+          mYtLink.hidden = false;
+        }
+        if (typeof updateModalFavButton === "function") updateModalFavButton(seg);
+        if (!mEditForm.contains(document.activeElement)) {
+          mInTitle.value = seg.segment_title;
+          mInYear.value = seg.estimated_year;
+          mInPeople.value = seg.people;
+          mInTags.value = seg.tags;
+          mInNotes.value = seg.notes;
+          renderModalChips(seg.people);
+          mSaveMsg.textContent = "";
+          mSaveMsg.className = "save-msg";
+        }
+      }
+
+      function attachSceneTracker(iframeEl, reelFile) {
+        clearSceneTracker();
+        const initPlayer = () => {
+          if (!document.body.contains(iframeEl) || !window.YT || !window.YT.Player) return;
+          ytPlayer = new window.YT.Player(iframeEl, {
+            events: {
+              onStateChange: (ev) => {
+                if (ev.data === window.YT.PlayerState.PLAYING) {
+                  if (ytTrackTimer) clearInterval(ytTrackTimer);
+                  ytTrackTimer = setInterval(() => {
+                    if (!ytPlayer || typeof ytPlayer.getCurrentTime !== "function") return;
+                    const t = ytPlayer.getCurrentTime();
+                    const seg = items.find((x) => x.reel_file === reelFile && t >= x.start_sec && t < x.end_sec);
+                    if (seg && seg.id !== activeItemId) {
+                      syncModalMetadata(seg);
+                    }
+                  }, 500);
+                } else if (ytTrackTimer) {
+                  clearInterval(ytTrackTimer);
+                  ytTrackTimer = null;
+                }
+              }
+            }
+          });
+        };
+        if (window.YT && window.YT.Player) {
+          initPlayer();
+        } else {
+          if (!document.getElementById("yt-iframe-api")) {
+            const tag = document.createElement("script");
+            tag.id = "yt-iframe-api";
+            tag.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+          }
+          const prevReady = window.onYouTubeIframeAPIReady;
+          window.onYouTubeIframeAPIReady = () => {
+            if (typeof prevReady === "function") prevReady();
+            initPlayer();
+          };
+        }
+      }
+
       function closeModal() {
+        clearSceneTracker();
         mPlayerArea.innerHTML = ""; // stops YouTube playback cleanly
         activeItemId = null;
         modal.close();
