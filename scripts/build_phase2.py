@@ -1028,6 +1028,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       </div>
       <div class="save-row">
         <span class="save-msg" id="m-save-msg"></span>
+        <label style="display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: #cbd5e1; cursor: pointer; user-select: none;"><input type="checkbox" id="m-auto-save-chk" style="cursor: pointer; accent-color: #38bdf8;"> Auto-save</label>
         <button type="submit" class="primary" id="m-save-btn">Save Changes</button>
       </div>
     </form>
@@ -1103,6 +1104,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const mPeopleChips = document.getElementById("m-people-chips");
       const mSaveMsg = document.getElementById("m-save-msg");
       const mSaveBtn = document.getElementById("m-save-btn");
+      const mAutoSaveChk = document.getElementById("m-auto-save-chk");
 
       if (cfg.siteTitle) {
         document.getElementById("site-title").textContent = cfg.siteTitle;
@@ -1695,6 +1697,11 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
             else list.push(p.name);
             mInPeople.value = list.join(", ");
             renderModalChips(mInPeople.value);
+            if (mAutoSaveChk && mAutoSaveChk.checked) {
+              mEditForm.requestSubmit();
+            } else if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {
+              try { ytPlayer.pauseVideo(); } catch {}
+            }
           });
           mPeopleChips.appendChild(btn);
         }
