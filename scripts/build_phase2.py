@@ -1632,7 +1632,10 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         editBtn.style.fontSize = "0.72rem";
         editBtn.style.padding = "2px 8px";
         editBtn.textContent = "Edit";
-        editBtn.addEventListener("click", () => openModal(it.id, true));
+        editBtn.addEventListener("click", () => {
+          if (!ensureEditVerified()) return;
+          openModal(it.id, true);
+        });
         footRight.appendChild(editBtn);
 
         if (it.youtube_id) {
@@ -2008,8 +2011,33 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         if (i >= 0 && i + 1 < visibleIds.length) openModal(visibleIds[i + 1], !mEditForm.hidden);
       });
 
+      const EDIT_VERIFIED_KEY = "ohlsen_edit_verified";
+      function ensureEditVerified() {
+        if (localStorage.getItem(EDIT_VERIFIED_KEY) === "1") return true;
+        const ans = window.prompt(
+          "Family check to edit memories:\nWhat was Ralph Ohlsen's middle name, OR what was Grandma Sessler's first name?"
+        );
+        if (ans === null) return false;
+        const norm = ans.trim().toLowerCase();
+        if (norm === "lawrence" || norm === "dorothy") {
+          localStorage.setItem(EDIT_VERIFIED_KEY, "1");
+          return true;
+        }
+        window.alert("Sorry, that doesn't match. Editing is limited to family members.");
+        return false;
+      }
+
+      if (mAutoSaveChk) {
+        mAutoSaveChk.addEventListener("change", () => {
+          if (mAutoSaveChk.checked && !ensureEditVerified()) {
+            mAutoSaveChk.checked = false;
+          }
+        });
+      }
+
       mEditForm.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (!ensureEditVerified()) return;
         const it = items.find(x => x.id === activeItemId);
         if (!it) return;
 
