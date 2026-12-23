@@ -946,6 +946,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
           <button type="button" class="fav-filter" data-topic="favorites">★ Favorites</button>
           <button type="button" data-topic="christmas">Christmas</button>
           <button type="button" data-topic="wedding">Weddings</button>
+          <button type="button" data-topic="church">Church Events</button>
           <button type="button" data-topic="birthday">Birthdays</button>
           <button type="button" data-topic="pets">Pets &amp; Animals</button>
           <button type="button" data-topic="vacation">Trips &amp; Outdoors</button>
@@ -1046,6 +1047,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       const TOPIC_RULES = {
         christmas: /\b(christmas|xmas|santa|ornament|mantel|holiday gift|christmas tree)\b/i,
         wedding: /\b(wedding|bride|groom|altar|officiating|bouquet)\b/i,
+        church: /\b(church|communion|baptism|christening|confirmation|chapel|cathedral|priest|pastor|altar|veil)\b/i,
         birthday: /\b(birthday|cake|candle|blowing out|celebration cake)\b/i,
         pets: /\b(cat|cats|kitten|kitty|bunny|bunnies|rabbit|dog|dogs|puppy|pet|pets|bird|horse|pony)\b/i,
         vacation: /\b(waterfall|beach|ocean|lake|mountain|parrot jungle|vacation|trip|boat|park|pool|snow|sled|camp|picnic)\b/i,
