@@ -734,7 +734,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       border-radius: 14px;
       background: var(--surface);
       color: var(--text);
-      width: min(920px, 95vw);
+      width: min(1680px, 96vw);
       max-height: 94vh;
       overflow: auto;
       box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
