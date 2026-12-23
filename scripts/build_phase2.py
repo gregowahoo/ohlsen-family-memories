@@ -823,12 +823,12 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
     }
     #clip-modal {
       width: 96vw;
-      max-width: 1180px;
+      max-width: 1440px;
       max-height: 92vh;
     }
     .modal-body {
       display: grid;
-      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      grid-template-columns: minmax(0, 1.8fr) minmax(320px, 440px);
       align-items: start;
       overflow-y: auto;
     }
@@ -1733,7 +1733,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         }
       }
 
-      function openModal(id, openEdit) {
+      function openModal(id, openEdit = true) {
         const it = items.find(x => x.id === id);
         if (!it) return;
         activeItemId = it.id;
