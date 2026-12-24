@@ -2023,7 +2023,7 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
         );
         if (ans === null) return false;
         const norm = ans.trim().toLowerCase();
-        if (norm === "lawrence" || norm === "dorothy") {
+        if (norm === "lawrence" || norm === "virginia") {
           localStorage.setItem(EDIT_VERIFIED_KEY, "1");
           return true;
         }
