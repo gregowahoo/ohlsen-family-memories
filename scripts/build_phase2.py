@@ -890,7 +890,11 @@ SITE_HTML_TEMPLATE = r"""<!doctype html>
       color: var(--muted);
       margin-bottom: 4px;
     }
-    .field input, .field textarea { width: 100%; }
+    .field input, .field textarea {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1.5px solid #4d7c63;
+    }
     .field textarea { resize: vertical; min-height: 56px; }
     .modal-chip-bar {
       display: flex;
